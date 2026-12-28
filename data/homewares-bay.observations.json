@@ -1,0 +1,79 @@
+{
+  "scenarioId": "homewares-bay",
+  "source": "demo-fixture",
+  "note": "Pre-recorded observations for the synthetic demo image. Not a live model response.",
+  "observations": [
+    {
+      "shelf": 1,
+      "slot": 1,
+      "sku": "HOM-CUSH-SND",
+      "facings": 3,
+      "priceTag": true,
+      "confidence": 0.93
+    },
+    {
+      "shelf": 1,
+      "slot": 2,
+      "sku": "HOM-CUSH-IND",
+      "facings": 0,
+      "priceTag": true,
+      "confidence": 0.9
+    },
+    {
+      "shelf": 1,
+      "slot": 3,
+      "sku": "HOM-CUSH-MDR",
+      "facings": 2,
+      "priceTag": false,
+      "confidence": 0.9
+    },
+    {
+      "shelf": 2,
+      "slot": 1,
+      "sku": "HOM-THRW-SND",
+      "facings": 2,
+      "priceTag": true,
+      "confidence": 0.92
+    },
+    {
+      "shelf": 2,
+      "slot": 2,
+      "sku": "HOM-THRW-SND",
+      "facings": 3,
+      "priceTag": true,
+      "confidence": 0.92
+    },
+    {
+      "shelf": 2,
+      "slot": 3,
+      "sku": "HOM-RUN-MDR",
+      "facings": 3,
+      "priceTag": true,
+      "confidence": 0.88
+    },
+    {
+      "shelf": 3,
+      "slot": 1,
+      "sku": "HOM-NAPK-4",
+      "facings": 4,
+      "priceTag": false,
+      "confidence": 0.9
+    },
+    {
+      "shelf": 3,
+      "slot": 2,
+      "sku": "HOM-CUSH-MDR",
+      "facings": 2,
+      "priceTag": true,
+      "confidence": 0.85
+    },
+    {
+      "shelf": 3,
+      "slot": 3,
+      "sku": "HOM-CUSH-SND",
+      "facings": 2,
+      "priceTag": true,
+      "confidence": 0.91
+    }
+  ]
+}

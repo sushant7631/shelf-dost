@@ -1,0 +1,121 @@
+{
+  "scenarioId": "diwali-endcap",
+  "products": [
+    {
+      "sku": "DIW-MITHAI-500",
+      "name": "Mithai Gift Box 500g",
+      "nameHi": "मिठाई गिफ्ट बॉक्स 500 ग्राम",
+      "priceAud": 24,
+      "avgDailyUnits": 6,
+      "colour": "#C2410C",
+      "label": "MITHAI"
+    },
+    {
+      "sku": "DIW-DIYA-12",
+      "name": "Clay Diya Pack of 12",
+      "nameHi": "मिट्टी के दीये 12",
+      "priceAud": 12,
+      "avgDailyUnits": 8,
+      "colour": "#B45309",
+      "label": "DIYA"
+    },
+    {
+      "sku": "DIW-RANGOLI",
+      "name": "Rangoli Colour Set",
+      "nameHi": "रंगोली रंग सेट",
+      "priceAud": 9.5,
+      "avgDailyUnits": 5,
+      "colour": "#DB2777",
+      "label": "RANGOLI"
+    },
+    {
+      "sku": "DIW-TORAN",
+      "name": "Marigold Toran",
+      "nameHi": "गेंदे की तोरण",
+      "priceAud": 15,
+      "avgDailyUnits": 4,
+      "colour": "#F59E0B",
+      "label": "TORAN"
+    },
+    {
+      "sku": "DIW-DRYFRUIT",
+      "name": "Dry Fruit Hamper",
+      "nameHi": "ड्राई फ्रूट हैम्पर",
+      "priceAud": 39,
+      "avgDailyUnits": 3,
+      "colour": "#7C2D12",
+      "label": "HAMPER"
+    },
+    {
+      "sku": "DIW-CANDLE",
+      "name": "Scented Candle Set",
+      "nameHi": "सुगंधित मोमबत्ती सेट",
+      "priceAud": 18,
+      "avgDailyUnits": 3,
+      "colour": "#9333EA",
+      "label": "CANDLE"
+    }
+  ],
+  "shelves": [
+    {
+      "shelf": 1,
+      "slots": [
+        {
+          "slot": 1,
+          "sku": "DIW-DRYFRUIT",
+          "facings": 2
+        },
+        {
+          "slot": 2,
+          "sku": "DIW-MITHAI-500",
+          "facings": 3
+        },
+        {
+          "slot": 3,
+          "sku": "DIW-MITHAI-500",
+          "facings": 3
+        }
+      ]
+    },
+    {
+      "shelf": 2,
+      "slots": [
+        {
+          "slot": 1,
+          "sku": "DIW-DIYA-12",
+          "facings": 4
+        },
+        {
+          "slot": 2,
+          "sku": "DIW-DIYA-12",
+          "facings": 3
+        },
+        {
+          "slot": 3,
+          "sku": "DIW-TORAN",
+          "facings": 3
+        }
+      ]
+    },
+    {
+      "shelf": 3,
+      "slots": [
+        {
+          "slot": 1,
+          "sku": "DIW-RANGOLI",
+          "facings": 3
+        },
+        {
+          "slot": 2,
+          "sku": "DIW-CANDLE",
+          "facings": 2
+        },
+        {
+          "slot": 3,
+          "sku": "DIW-TORAN",
+          "facings": 2
+        }
+      ]
+    }
+  ]
+}

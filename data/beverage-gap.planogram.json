@@ -1,0 +1,121 @@
+{
+  "scenarioId": "beverage-gap",
+  "products": [
+    {
+      "sku": "BEV-COLA-125",
+      "name": "Cola 1.25L",
+      "nameHi": "कोला 1.25 लीटर",
+      "priceAud": 3.5,
+      "avgDailyUnits": 14,
+      "colour": "#8B1E1E",
+      "label": "COLA"
+    },
+    {
+      "sku": "BEV-LEM-125",
+      "name": "Lemonade 1.25L",
+      "nameHi": "नींबू पानी 1.25 लीटर",
+      "priceAud": 3.2,
+      "avgDailyUnits": 9,
+      "colour": "#D9B310",
+      "label": "LEMON"
+    },
+    {
+      "sku": "BEV-WTR-15",
+      "name": "Spring Water 1.5L",
+      "nameHi": "पानी 1.5 लीटर",
+      "priceAud": 2,
+      "avgDailyUnits": 18,
+      "colour": "#3A8DDE",
+      "label": "WATER"
+    },
+    {
+      "sku": "BEV-MNG-1",
+      "name": "Mango Drink 1L",
+      "nameHi": "आम पेय 1 लीटर",
+      "priceAud": 4,
+      "avgDailyUnits": 7,
+      "colour": "#F28C28",
+      "label": "MANGO"
+    },
+    {
+      "sku": "BEV-LAS-1",
+      "name": "Mango Lassi 1L",
+      "nameHi": "आम लस्सी 1 लीटर",
+      "priceAud": 4.8,
+      "avgDailyUnits": 5,
+      "colour": "#E8B85C",
+      "label": "LASSI"
+    },
+    {
+      "sku": "BEV-SODA-750",
+      "name": "Soda Water 750ml",
+      "nameHi": "सोडा 750 मिली",
+      "priceAud": 2.4,
+      "avgDailyUnits": 6,
+      "colour": "#5FB392",
+      "label": "SODA"
+    }
+  ],
+  "shelves": [
+    {
+      "shelf": 1,
+      "slots": [
+        {
+          "slot": 1,
+          "sku": "BEV-COLA-125",
+          "facings": 4
+        },
+        {
+          "slot": 2,
+          "sku": "BEV-LEM-125",
+          "facings": 3
+        },
+        {
+          "slot": 3,
+          "sku": "BEV-MNG-1",
+          "facings": 3
+        }
+      ]
+    },
+    {
+      "shelf": 2,
+      "slots": [
+        {
+          "slot": 1,
+          "sku": "BEV-WTR-15",
+          "facings": 5
+        },
+        {
+          "slot": 2,
+          "sku": "BEV-WTR-15",
+          "facings": 4
+        },
+        {
+          "slot": 3,
+          "sku": "BEV-SODA-750",
+          "facings": 3
+        }
+      ]
+    },
+    {
+      "shelf": 3,
+      "slots": [
+        {
+          "slot": 1,
+          "sku": "BEV-LAS-1",
+          "facings": 3
+        },
+        {
+          "slot": 2,
+          "sku": "BEV-MNG-1",
+          "facings": 2
+        },
+        {
+          "slot": 3,
+          "sku": "BEV-COLA-125",
+          "facings": 3
+        }
+      ]
+    }
+  ]
+}

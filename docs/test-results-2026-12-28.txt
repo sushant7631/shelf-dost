@@ -1,0 +1,52 @@
+Shelf Dost test run — Monday 28 December 2026, 11:38 AM AEDT
+Command: node tests/run_tests.mjs
+Node v24.24.0
+
+PASS  compliance: perfect shelf scores 100% with no alerts
+PASS  compliance: demo scenarios match hand-counted slot results
+PASS  compliance: same inputs always give the same result (deterministic)
+PASS  compliance: alert types are detected correctly
+PASS  validation: rejects bad shapes and cleans values
+PASS  lost sales: formula price x avg daily units x loss factor
+PASS  lost sales: fix list is sorted by revenue impact, ranks 1..n, total equals sum
+PASS  backroom vs reorder: restock when backroom > 0, reorder when 0
+PASS  briefs: English, Hindi and Hinglish contain the same computed numbers
+PASS  briefs: no-issue shelf says nothing to fix
+PASS  nebius: request goes directly to Nebius Token Factory with Nemotron 3.5 Super VL and the image
+PASS  nebius: missing key or non-image input is rejected before any call
+PASS  nebius: mocked response is parsed, including ```json fences
+PASS  nebius: HTTP error from Nebius is reported clearly
+PASS  http: GET / returns 200 HTML
+PASS  http: GET /api/health returns 200 and never exposes a key
+PASS  http: GET /api/scenarios returns the 3 demo scenarios
+PASS  http: static shelf images (SVG + PNG) return 200
+PASS  http: POST /api/analyse/demo works for all 3 scenarios without a key
+PASS  http: unknown scenario 404, path traversal blocked, live without key 400
+PASS  secrets: no API key is hardcoded in the source
+PASS  parse: markdown-fenced JSON with prose around it
+PASS  parse: prose before and after bare JSON, braces inside strings kept
+PASS  parse: repairs trailing commas, smart quotes, Python literals, think blocks
+PASS  parse: closes mildly truncated JSON; rejects replies with no JSON
+PASS  retry: transient 503 then success = 2 attempts, retried flag set
+PASS  retry: 429 twice gives a clear rate-limit message after exactly one retry
+PASS  retry: malformed model output is retried once and can recover
+PASS  retry: malformed twice fails with a clear message; 401 is not retried
+PASS  telemetry: cost = tokens x US$0.30/1M input + US$0.90/1M output
+PASS  telemetry: live result reports model, endpoint, latency, tokens, cost
+PASS  csv: escaping of commas, quotes, newlines and formula injection
+PASS  csv: fix list export has BOM, header, one row per fix in rank order, CRLF
+PASS  custom validation: scenario files are valid; invalid cases are rejected with messages
+PASS  http: POST /api/analyse/custom recalculates with edited stock (reorder -> restock)
+PASS  http: custom planogram change alters compliance; invalid custom returns 400 with details
+PASS  http: POST /api/export/csv returns downloadable CSV
+PASS  browser: headless Chrome smoke — demo, Hindi tab, custom edit, reset, CSV, no console errors
+
+38/38 tests passed
+exit code: 0
+
+Running server checks (node server.mjs, port 4174):
+/ -> HTTP 200
+/api/health -> HTTP 200
+/api/scenarios -> HTTP 200
+/favicon.ico -> HTTP 200
+/shelves/diwali-endcap.png -> HTTP 200

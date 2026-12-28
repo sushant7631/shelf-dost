@@ -1,0 +1,30 @@
+{
+  "scenarioId": "homewares-bay",
+  "note": "backroomUnits = units held in the backroom / stockroom, not on the shelf.",
+  "stock": [
+    {
+      "sku": "HOM-CUSH-SND",
+      "backroomUnits": 5
+    },
+    {
+      "sku": "HOM-CUSH-IND",
+      "backroomUnits": 0
+    },
+    {
+      "sku": "HOM-CUSH-MDR",
+      "backroomUnits": 2
+    },
+    {
+      "sku": "HOM-THRW-SND",
+      "backroomUnits": 6
+    },
+    {
+      "sku": "HOM-RUN-MDR",
+      "backroomUnits": 0
+    },
+    {
+      "sku": "HOM-NAPK-4",
+      "backroomUnits": 8
+    }
+  ]
+}

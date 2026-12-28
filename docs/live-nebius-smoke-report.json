@@ -1,0 +1,261 @@
+{
+  "app": "Shelf Dost",
+  "mode": "mock",
+  "generatedAt": "2026-12-28T00:51:26.489Z",
+  "scenario": "diwali-endcap",
+  "note": "MOCK run: the Nebius reply came from a local mock server, not from Nebius. It proves the live-mode pipeline (request, JSON repair, diff, telemetry) works end to end. It is NOT a live Nebius result.",
+  "keySource": "mock",
+  "checks": [
+    {
+      "name": "server starts and GET /api/health returns 200",
+      "ok": true
+    },
+    {
+      "name": "health reports the server key is configured (without revealing it)",
+      "ok": true
+    },
+    {
+      "name": "health does not contain the API key",
+      "ok": true
+    },
+    {
+      "name": "POST /api/analyse/live returns HTTP 200",
+      "ok": true,
+      "detail": "HTTP 200"
+    },
+    {
+      "name": "response does not contain the API key",
+      "ok": true
+    },
+    {
+      "name": "result is labelled as live mode",
+      "ok": true,
+      "detail": "Live mode: observations from NVIDIA Nemotron 3.5 Super VL on Nebius Token Factory"
+    },
+    {
+      "name": "model output parsed into JSON observations",
+      "ok": true,
+      "detail": "9 observations"
+    },
+    {
+      "name": "each observation has shelf, slot, sku and facings",
+      "ok": true
+    },
+    {
+      "name": "diff output: compliance score 0-100",
+      "ok": true,
+      "detail": "55.6%"
+    },
+    {
+      "name": "diff output: alerts and ranked fix list present",
+      "ok": true,
+      "detail": "4 alerts, 4 fixes"
+    },
+    {
+      "name": "fix list is ranked by estimated daily lost sales (high to low)",
+      "ok": true
+    },
+    {
+      "name": "diff output: estimated daily lost sales is a number",
+      "ok": true,
+      "detail": "A$306"
+    },
+    {
+      "name": "briefs in English, Hindi and Hinglish",
+      "ok": true
+    },
+    {
+      "name": "telemetry: model is nvidia/Nemotron-3.5-Super-VL",
+      "ok": true,
+      "detail": "model=nvidia/Nemotron-3.5-Super-VL"
+    },
+    {
+      "name": "telemetry: latency recorded",
+      "ok": true,
+      "detail": "22 ms"
+    },
+    {
+      "name": "telemetry: token usage recorded",
+      "ok": true,
+      "detail": "1842 in / 396 out"
+    },
+    {
+      "name": "telemetry: estimated US$ cost recorded",
+      "ok": true,
+      "detail": "US$0.000909"
+    },
+    {
+      "name": "mock Nebius received the request with an Authorization header",
+      "ok": true
+    },
+    {
+      "name": "mock Nebius received the shelf image",
+      "ok": true
+    },
+    {
+      "name": "mock Nebius was asked for nvidia/Nemotron-3.5-Super-VL",
+      "ok": true,
+      "detail": "model=nvidia/Nemotron-3.5-Super-VL"
+    },
+    {
+      "name": "fenced + trailing-comma mock reply was repaired and parsed",
+      "ok": true
+    },
+    {
+      "name": "mock endpoint used (no call left the machine)",
+      "ok": true,
+      "detail": "http://127.0.0.1:40267/v1/chat/completions"
+    }
+  ],
+  "passed": true,
+  "health": {
+    "ok": true,
+    "app": "Shelf Dost",
+    "liveKeyConfigured": true,
+    "model": "nvidia/Nemotron-3.5-Super-VL",
+    "endpoint": "http://127.0.0.1:40267/v1/chat/completions"
+  },
+  "result": {
+    "complianceScore": 55.6,
+    "facingFillRate": 56,
+    "alertCount": 4,
+    "estimatedDailyLostSalesAud": 306,
+    "fixList": [
+      {
+        "rank": 1,
+        "shelf": 1,
+        "slot": 2,
+        "issue": "Out of stock",
+        "action": "Fill the gap with Mithai Gift Box 500g: trigger supplier reorder (0 in backroom)",
+        "estimatedDailyLostSalesAud": 144
+      },
+      {
+        "rank": 2,
+        "shelf": 1,
+        "slot": 3,
+        "issue": "Misplaced",
+        "action": "Move Rangoli Colour Set out and put Mithai Gift Box 500g in: trigger supplier reorder (0 in backroom)",
+        "estimatedDailyLostSalesAud": 72
+      },
+      {
+        "rank": 3,
+        "shelf": 3,
+        "slot": 2,
+        "issue": "Out of stock",
+        "action": "Fill the gap with Scented Candle Set: trigger supplier reorder (0 in backroom)",
+        "estimatedDailyLostSalesAud": 54
+      },
+      {
+        "rank": 4,
+        "shelf": 2,
+        "slot": 1,
+        "issue": "Low facing",
+        "action": "Top up Clay Diya Pack of 12 to 4 facings (now 1): restock from backroom (10 on hand)",
+        "estimatedDailyLostSalesAud": 36
+      }
+    ],
+    "observationCount": 9,
+    "slotsMatchingDemoFixtureSku": 9,
+    "demoFixtureSlots": 9
+  },
+  "telemetry": {
+    "model": "nvidia/Nemotron-3.5-Super-VL",
+    "requestedModel": "nvidia/Nemotron-3.5-Super-VL",
+    "endpoint": "http://127.0.0.1:40267/v1/chat/completions",
+    "latencyMs": 22,
+    "promptTokens": 1842,
+    "completionTokens": 396,
+    "estimatedCostUsd": 0.000909,
+    "priceUsdPerM": {
+      "input": 0.3,
+      "output": 0.9
+    },
+    "attempts": 1,
+    "retried": false,
+    "retryReason": null,
+    "roundTripMs": 29
+  },
+  "observations": [
+    {
+      "shelf": 1,
+      "slot": 1,
+      "sku": "DIW-DRYFRUIT",
+      "facings": 2,
+      "priceTag": true,
+      "confidence": 0.94,
+      "unknownSku": false
+    },
+    {
+      "shelf": 1,
+      "slot": 2,
+      "sku": null,
+      "facings": 0,
+      "priceTag": true,
+      "confidence": 0.9,
+      "unknownSku": false
+    },
+    {
+      "shelf": 1,
+      "slot": 3,
+      "sku": "DIW-RANGOLI",
+      "facings": 2,
+      "priceTag": true,
+      "confidence": 0.86,
+      "unknownSku": false
+    },
+    {
+      "shelf": 2,
+      "slot": 1,
+      "sku": "DIW-DIYA-12",
+      "facings": 1,
+      "priceTag": true,
+      "confidence": 0.92,
+      "unknownSku": false
+    },
+    {
+      "shelf": 2,
+      "slot": 2,
+      "sku": "DIW-DIYA-12",
+      "facings": 3,
+      "priceTag": true,
+      "confidence": 0.93,
+      "unknownSku": false
+    },
+    {
+      "shelf": 2,
+      "slot": 3,
+      "sku": "DIW-TORAN",
+      "facings": 3,
+      "priceTag": true,
+      "confidence": 0.9,
+      "unknownSku": false
+    },
+    {
+      "shelf": 3,
+      "slot": 1,
+      "sku": "DIW-RANGOLI",
+      "facings": 3,
+      "priceTag": true,
+      "confidence": 0.91,
+      "unknownSku": false
+    },
+    {
+      "shelf": 3,
+      "slot": 2,
+      "sku": "DIW-CANDLE",
+      "facings": 0,
+      "priceTag": false,
+      "confidence": 0.89,
+      "unknownSku": false
+    },
+    {
+      "shelf": 3,
+      "slot": 3,
+      "sku": "DIW-TORAN",
+      "facings": 2,
+      "priceTag": true,
+      "confidence": 0.9,
+      "unknownSku": false
+    }
+  ]
+}

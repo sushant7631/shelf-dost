@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Shelf Dost — shelf compliance copilot</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="top">
+    <div>
+      <h1>Shelf Dost <span class="hi">शेल्फ दोस्त</span></h1>
+      <p class="tag">Snap a shelf, see what's off-plan, get a ranked fix list in English, Hindi or Hinglish.</p>
+    </div>
+    <div id="modeBadge" class="badge demo" role="status">Demo mode · no key needed</div>
+  </header>
+
+  <main id="main">
+    <section class="panel">
+      <h2>1 · Choose a shelf</h2>
+      <div id="scenarioCards" class="cards" role="group" aria-label="Demo shelf scenarios"></div>
+
+      <div class="controls">
+        <fieldset>
+          <legend>Mode</legend>
+          <label><input type="radio" name="mode" value="demo" checked /> Demo (pre-recorded observations)</label>
+          <label><input type="radio" name="mode" value="live" /> Live Nebius Token Factory</label>
+        </fieldset>
+        <div id="liveBox" class="livebox" hidden>
+          <label class="file">Upload your own shelf photo (PNG/JPEG, optional)
+            <input id="photo" type="file" accept="image/png,image/jpeg,image/webp" />
+          </label>
+          <label class="file">Session API key (optional, kept in this tab only, never saved)
+            <input id="sessionKey" type="password" autocomplete="off" placeholder="Leave empty to use NEBIUS_API_KEY on the server" />
+          </label>
+          <p class="hint" id="liveHint"></p>
+        </div>
+        <button id="runBtn" class="primary">Analyse shelf</button>
+      </div>
+    </section>
+
+    <section class="panel" id="results" hidden aria-live="polite">
+      <h2>2 · What the shelf shows</h2>
+      <p id="sourceLine" class="hint"></p>
+      <div id="telemetry" class="telemetry" hidden aria-label="Live Nebius telemetry"></div>
+      <div class="two">
+        <figure>
+          <img id="shelfImg" alt="Shelf photo" />
+          <figcaption>Shelf photo (synthetic demo image unless you uploaded one)</figcaption>
+        </figure>
+        <div>
+          <h3>Slot-by-slot check</h3>
+          <div id="slotGrid" class="slotgrid"></div>
+          <div class="legend">
+            <span class="chip ok">OK</span><span class="chip oos">Out of stock</span><span class="chip low">Low facing</span><span class="chip mis">Misplaced</span><span class="chip tag">Price tag missing</span>
+          </div>
+        </div>
+      </div>
+
+      <h2>3 · Planogram diff</h2>
+      <div class="kpis">
+        <div class="kpi"><div class="k">Planogram compliance</div><div class="v" id="kpiCompliance">–</div></div>
+        <div class="kpi"><div class="k">Facing fill rate</div><div class="v" id="kpiFill">–</div></div>
+        <div class="kpi"><div class="k">Estimated daily lost sales</div><div class="v" id="kpiLost">–</div></div>
+        <div class="kpi"><div class="k">Alerts</div><div class="v" id="kpiAlerts">–</div></div>
+      </div>
+      <p class="hint">Lost sales are planning estimates (price × average daily units × loss factor), not measured sales.</p>
+
+      <div class="rowhead">
+        <h3>Ranked fix list</h3>
+        <button id="csvBtn" class="secondary" aria-label="Export the ranked fix list as a CSV file">⬇ Export ranked fix list (CSV)</button>
+      </div>
+      <div class="tablewrap"><table id="fixTable" aria-label="Ranked fix list">
+        <thead><tr><th>#</th><th>Where</th><th>Alert</th><th>Planned product</th><th>Backroom</th><th>Est. lost sales / day</th><th>Action</th></tr></thead>
+        <tbody></tbody>
+      </table></div>
+
+      <h2>4 · Store-floor brief</h2>
+      <div class="tabs" role="tablist" aria-label="Brief language">
+        <button class="tab active" data-lang="en" role="tab" aria-selected="true">English</button>
+        <button class="tab" data-lang="hi" role="tab" aria-selected="false">हिन्दी</button>
+        <button class="tab" data-lang="hinglish" role="tab" aria-selected="false">Hinglish</button>
+        <button id="copyBtn" class="tab copy">Copy brief</button>
+      </div>
+      <pre id="brief" class="brief" role="tabpanel" aria-live="polite" tabindex="0" aria-label="Store-floor brief"></pre>
+
+
+      <details id="editorPanel" class="editor">
+        <summary>Custom planogram &amp; stock editor (judges: tweak numbers and watch the results recalculate)</summary>
+        <p class="hint">Edit the planogram or backroom stock JSON, or upload a JSON file. The shelf observations stay the same (the last demo or live result), and the compliance score, lost sales, fix list and all three briefs are recalculated by the deterministic engine. Nothing is saved.</p>
+        <div class="editorbar">
+          <label class="file">Upload planogram JSON <input id="planoFile" type="file" accept="application/json,.json" aria-label="Upload a planogram JSON file" /></label>
+          <label class="file">Upload stock JSON <input id="stockFile" type="file" accept="application/json,.json" aria-label="Upload a stock JSON file" /></label>
+        </div>
+        <div class="two">
+          <label class="file">Planogram JSON
+            <textarea id="planoEditor" rows="16" spellcheck="false" aria-label="Planogram JSON editor"></textarea>
+          </label>
+          <label class="file">Stock JSON
+            <textarea id="stockEditor" rows="16" spellcheck="false" aria-label="Stock JSON editor"></textarea>
+          </label>
+        </div>
+        <div class="editorbar">
+          <button id="applyCustomBtn" class="primary">Apply &amp; recalculate</button>
+          <button id="resetCustomBtn" class="secondary">Reset to scenario</button>
+          <span id="customStatus" class="hint" role="status" aria-live="polite"></span>
+        </div>
+        <ul id="customErrors" class="error" hidden aria-label="Custom input errors"></ul>
+      </details>
+      <details>
+        <summary>Planogram and stock files used</summary>
+        <div class="two">
+          <pre id="planoJson" class="json"></pre>
+          <pre id="stockJson" class="json"></pre>
+        </div>
+      </details>
+    </section>
+    <p id="error" class="error" role="alert" hidden></p>
+  </main>
+  <footer>Shelf Dost · fictional stores and products · core AI on Nebius Token Factory (NVIDIA Nemotron 3.5 Super VL) · MIT licence</footer>
+  <script src="/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,121 @@
+{
+  "scenarioId": "homewares-bay",
+  "products": [
+    {
+      "sku": "HOM-CUSH-SND",
+      "name": "Sand Linen Cushion",
+      "nameHi": "सैंड लिनेन कुशन",
+      "priceAud": 29,
+      "avgDailyUnits": 3,
+      "colour": "#D6C3A3",
+      "label": "SAND"
+    },
+    {
+      "sku": "HOM-CUSH-IND",
+      "name": "Indigo Block-Print Cushion",
+      "nameHi": "इंडिगो ब्लॉक-प्रिंट कुशन",
+      "priceAud": 34,
+      "avgDailyUnits": 3,
+      "colour": "#2F3E75",
+      "label": "INDIGO"
+    },
+    {
+      "sku": "HOM-CUSH-MDR",
+      "name": "Madder Velvet Cushion",
+      "nameHi": "मजीठ वेलवेट कुशन",
+      "priceAud": 39,
+      "avgDailyUnits": 2,
+      "colour": "#8E2F3C",
+      "label": "MADDER"
+    },
+    {
+      "sku": "HOM-THRW-SND",
+      "name": "Sand Cotton Throw",
+      "nameHi": "सैंड कॉटन थ्रो",
+      "priceAud": 59,
+      "avgDailyUnits": 2,
+      "colour": "#C8B18A",
+      "label": "THROW"
+    },
+    {
+      "sku": "HOM-RUN-MDR",
+      "name": "Madder Table Runner",
+      "nameHi": "मजीठ टेबल रनर",
+      "priceAud": 32,
+      "avgDailyUnits": 2,
+      "colour": "#A13D4A",
+      "label": "RUNNER"
+    },
+    {
+      "sku": "HOM-NAPK-4",
+      "name": "Napkin Set of 4",
+      "nameHi": "नैपकिन सेट 4",
+      "priceAud": 22,
+      "avgDailyUnits": 3,
+      "colour": "#6B8F71",
+      "label": "NAPKIN"
+    }
+  ],
+  "shelves": [
+    {
+      "shelf": 1,
+      "slots": [
+        {
+          "slot": 1,
+          "sku": "HOM-CUSH-SND",
+          "facings": 3
+        },
+        {
+          "slot": 2,
+          "sku": "HOM-CUSH-IND",
+          "facings": 3
+        },
+        {
+          "slot": 3,
+          "sku": "HOM-CUSH-MDR",
+          "facings": 2
+        }
+      ]
+    },
+    {
+      "shelf": 2,
+      "slots": [
+        {
+          "slot": 1,
+          "sku": "HOM-THRW-SND",
+          "facings": 4
+        },
+        {
+          "slot": 2,
+          "sku": "HOM-THRW-SND",
+          "facings": 3
+        },
+        {
+          "slot": 3,
+          "sku": "HOM-RUN-MDR",
+          "facings": 3
+        }
+      ]
+    },
+    {
+      "shelf": 3,
+      "slots": [
+        {
+          "slot": 1,
+          "sku": "HOM-NAPK-4",
+          "facings": 4
+        },
+        {
+          "slot": 2,
+          "sku": "HOM-RUN-MDR",
+          "facings": 2
+        },
+        {
+          "slot": 3,
+          "sku": "HOM-CUSH-SND",
+          "facings": 2
+        }
+      ]
+    }
+  ]
+}

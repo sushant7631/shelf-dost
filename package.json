@@ -1,0 +1,17 @@
+{
+  "name": "shelf-dost",
+  "version": "0.1.0",
+  "description": "Bilingual shelf-compliance copilot powered by NVIDIA Nemotron 3.5 Super VL on Nebius Token Factory",
+  "type": "module",
+  "license": "MIT",
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "scripts": {
+    "start": "node server.mjs",
+    "test": "node tests/run_tests.mjs",
+    "test:live:mock": "node scripts/test_live_nebius.mjs --mock",
+    "test:live": "node scripts/test_live_nebius.mjs",
+    "shelves": "node scripts/generate_shelves.mjs"
+  }
+}

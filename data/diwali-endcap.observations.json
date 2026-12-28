@@ -1,0 +1,79 @@
+{
+  "scenarioId": "diwali-endcap",
+  "source": "demo-fixture",
+  "note": "Pre-recorded observations for the synthetic demo image. Not a live model response.",
+  "observations": [
+    {
+      "shelf": 1,
+      "slot": 1,
+      "sku": "DIW-DRYFRUIT",
+      "facings": 2,
+      "priceTag": true,
+      "confidence": 0.94
+    },
+    {
+      "shelf": 1,
+      "slot": 2,
+      "sku": null,
+      "facings": 0,
+      "priceTag": true,
+      "confidence": 0.9
+    },
+    {
+      "shelf": 1,
+      "slot": 3,
+      "sku": "DIW-RANGOLI",
+      "facings": 2,
+      "priceTag": true,
+      "confidence": 0.86
+    },
+    {
+      "shelf": 2,
+      "slot": 1,
+      "sku": "DIW-DIYA-12",
+      "facings": 1,
+      "priceTag": true,
+      "confidence": 0.92
+    },
+    {
+      "shelf": 2,
+      "slot": 2,
+      "sku": "DIW-DIYA-12",
+      "facings": 3,
+      "priceTag": true,
+      "confidence": 0.93
+    },
+    {
+      "shelf": 2,
+      "slot": 3,
+      "sku": "DIW-TORAN",
+      "facings": 3,
+      "priceTag": true,
+      "confidence": 0.9
+    },
+    {
+      "shelf": 3,
+      "slot": 1,
+      "sku": "DIW-RANGOLI",
+      "facings": 3,
+      "priceTag": true,
+      "confidence": 0.91
+    },
+    {
+      "shelf": 3,
+      "slot": 2,
+      "sku": "DIW-CANDLE",
+      "facings": 0,
+      "priceTag": false,
+      "confidence": 0.89
+    },
+    {
+      "shelf": 3,
+      "slot": 3,
+      "sku": "DIW-TORAN",
+      "facings": 2,
+      "priceTag": true,
+      "confidence": 0.9
+    }
+  ]
+}

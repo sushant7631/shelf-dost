@@ -1,0 +1,30 @@
+{
+  "scenarioId": "beverage-gap",
+  "note": "backroomUnits = units held in the backroom / stockroom, not on the shelf.",
+  "stock": [
+    {
+      "sku": "BEV-COLA-125",
+      "backroomUnits": 24
+    },
+    {
+      "sku": "BEV-LEM-125",
+      "backroomUnits": 6
+    },
+    {
+      "sku": "BEV-WTR-15",
+      "backroomUnits": 30
+    },
+    {
+      "sku": "BEV-MNG-1",
+      "backroomUnits": 0
+    },
+    {
+      "sku": "BEV-LAS-1",
+      "backroomUnits": 4
+    },
+    {
+      "sku": "BEV-SODA-750",
+      "backroomUnits": 0
+    }
+  ]
+}

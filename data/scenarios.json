@@ -1,0 +1,37 @@
+{
+  "scenarios": [
+    {
+      "id": "beverage-gap",
+      "name": "Beverage Aisle Gap",
+      "bay": "Aisle 4 · Cold drinks",
+      "store": "Dost Home & Pantry, Parramatta (fictional)",
+      "summary": "Weekend drinks run: cola is down to two of four facings, lemonade has slipped into a mango slot, and the mango price tag is missing.",
+      "image": "/shelves/beverage-gap.svg",
+      "planogram": "beverage-gap.planogram.json",
+      "stock": "beverage-gap.stock.json",
+      "demoObservations": "beverage-gap.observations.json"
+    },
+    {
+      "id": "diwali-endcap",
+      "name": "Diwali Festive Endcap",
+      "bay": "Endcap D2 · Diwali gifting",
+      "store": "Dost Home & Pantry, Parramatta (fictional)",
+      "summary": "Festive endcap before Diwali: mithai gift boxes are gone from one slot, a diya pack is down to one facing, and rangoli colours sit where sweets should be.",
+      "image": "/shelves/diwali-endcap.svg",
+      "planogram": "diwali-endcap.planogram.json",
+      "stock": "diwali-endcap.stock.json",
+      "demoObservations": "diwali-endcap.observations.json"
+    },
+    {
+      "id": "homewares-bay",
+      "name": "Everyday Homewares Bay",
+      "bay": "Bay 3 · Cushions & throws",
+      "store": "Dost Home Living, Parramatta (fictional)",
+      "summary": "Homewares bay after a busy Saturday: indigo cushions are sold out, throws are under-faced, a madder cushion sits in the runner slot, and two price labels are missing.",
+      "image": "/shelves/homewares-bay.svg",
+      "planogram": "homewares-bay.planogram.json",
+      "stock": "homewares-bay.stock.json",
+      "demoObservations": "homewares-bay.observations.json"
+    }
+  ]
+}

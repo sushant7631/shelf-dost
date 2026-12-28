@@ -1,0 +1,30 @@
+{
+  "scenarioId": "diwali-endcap",
+  "note": "backroomUnits = units held in the backroom / stockroom, not on the shelf.",
+  "stock": [
+    {
+      "sku": "DIW-MITHAI-500",
+      "backroomUnits": 0
+    },
+    {
+      "sku": "DIW-DIYA-12",
+      "backroomUnits": 10
+    },
+    {
+      "sku": "DIW-RANGOLI",
+      "backroomUnits": 5
+    },
+    {
+      "sku": "DIW-TORAN",
+      "backroomUnits": 2
+    },
+    {
+      "sku": "DIW-DRYFRUIT",
+      "backroomUnits": 3
+    },
+    {
+      "sku": "DIW-CANDLE",
+      "backroomUnits": 0
+    }
+  ]
+}

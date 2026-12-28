@@ -1,0 +1,79 @@
+{
+  "scenarioId": "beverage-gap",
+  "source": "demo-fixture",
+  "note": "Pre-recorded observations for the synthetic demo image. Not a live model response.",
+  "observations": [
+    {
+      "shelf": 1,
+      "slot": 1,
+      "sku": "BEV-COLA-125",
+      "facings": 2,
+      "priceTag": true,
+      "confidence": 0.95
+    },
+    {
+      "shelf": 1,
+      "slot": 2,
+      "sku": "BEV-LEM-125",
+      "facings": 3,
+      "priceTag": true,
+      "confidence": 0.93
+    },
+    {
+      "shelf": 1,
+      "slot": 3,
+      "sku": "BEV-MNG-1",
+      "facings": 3,
+      "priceTag": false,
+      "confidence": 0.9
+    },
+    {
+      "shelf": 2,
+      "slot": 1,
+      "sku": "BEV-WTR-15",
+      "facings": 5,
+      "priceTag": true,
+      "confidence": 0.96
+    },
+    {
+      "shelf": 2,
+      "slot": 2,
+      "sku": "BEV-WTR-15",
+      "facings": 4,
+      "priceTag": true,
+      "confidence": 0.94
+    },
+    {
+      "shelf": 2,
+      "slot": 3,
+      "sku": "BEV-SODA-750",
+      "facings": 3,
+      "priceTag": true,
+      "confidence": 0.92
+    },
+    {
+      "shelf": 3,
+      "slot": 1,
+      "sku": "BEV-LAS-1",
+      "facings": 3,
+      "priceTag": true,
+      "confidence": 0.91
+    },
+    {
+      "shelf": 3,
+      "slot": 2,
+      "sku": "BEV-LEM-125",
+      "facings": 2,
+      "priceTag": true,
+      "confidence": 0.88
+    },
+    {
+      "shelf": 3,
+      "slot": 3,
+      "sku": "BEV-COLA-125",
+      "facings": 3,
+      "priceTag": true,
+      "confidence": 0.95
+    }
+  ]
+}

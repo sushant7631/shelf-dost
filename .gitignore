@@ -1,0 +1,29 @@
+# Secrets — never commit
+.env
+.env.*
+!.env.example
+*.key
+*.pem
+secrets/
+
+# Dependencies and logs
+node_modules/
+*.log
+npm-debug.log*
+
+# Backups
+*.bak
+*.backup
+*~
+backup/
+backups/
+*-backup*/
+shelf-dost-backup*/
+
+# OS / editor files
+.DS_Store
+Thumbs.db
+desktop.ini
+.idea/
+.vscode/
+*.swp
