@@ -1,0 +1,30 @@
+{
+  "name": "Shelf Dost synthetic evaluation set",
+  "synthetic": true,
+  "warning": "All images are SYNTHETIC drawings generated from the scenario data. They are not real shelf photos and results on them must be reported as synthetic-image results.",
+  "groundTruthSource": "data/<scenarioId>.observations.json (the pre-recorded demo observations the images were drawn from)",
+  "liveEndpoint": "POST /api/analyse/live with body {scenarioId, imageDataUrl}",
+  "items": [
+    {
+      "scenarioId": "beverage-gap",
+      "image": "beverage-gap.synthetic.png",
+      "groundTruth": "beverage-gap.ground-truth.json",
+      "requestBody": "beverage-gap.request.json",
+      "slots": 9
+    },
+    {
+      "scenarioId": "diwali-endcap",
+      "image": "diwali-endcap.synthetic.png",
+      "groundTruth": "diwali-endcap.ground-truth.json",
+      "requestBody": "diwali-endcap.request.json",
+      "slots": 9
+    },
+    {
+      "scenarioId": "homewares-bay",
+      "image": "homewares-bay.synthetic.png",
+      "groundTruth": "homewares-bay.ground-truth.json",
+      "requestBody": "homewares-bay.request.json",
+      "slots": 9
+    }
+  ]
+}

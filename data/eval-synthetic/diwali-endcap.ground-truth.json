@@ -1,0 +1,117 @@
+{
+  "scenarioId": "diwali-endcap",
+  "scenarioName": "Diwali Festive Endcap",
+  "synthetic": true,
+  "note": "Ground-truth labels for the SYNTHETIC image diwali-endcap.synthetic.png. Not a real photo and not a model response.",
+  "image": "diwali-endcap.synthetic.png",
+  "planogram": "data/diwali-endcap.planogram.json",
+  "stock": "data/diwali-endcap.stock.json",
+  "labelFields": {
+    "sku": "product SKU seen in the slot, or null if the slot is empty",
+    "facings": "number of visible units facing the shopper (0 if empty)",
+    "priceTag": "true if a price label is present on the shelf rail under the slot",
+    "plannedSku": "SKU the planogram assigns to this slot (context only)",
+    "plannedFacings": "facings the planogram assigns to this slot (context only)"
+  },
+  "slots": [
+    {
+      "shelf": 1,
+      "slot": 1,
+      "sku": "DIW-DRYFRUIT",
+      "productName": "Dry Fruit Hamper",
+      "facings": 2,
+      "priceTag": true,
+      "plannedSku": "DIW-DRYFRUIT",
+      "plannedFacings": 2,
+      "empty": false
+    },
+    {
+      "shelf": 1,
+      "slot": 2,
+      "sku": null,
+      "productName": null,
+      "facings": 0,
+      "priceTag": true,
+      "plannedSku": "DIW-MITHAI-500",
+      "plannedFacings": 3,
+      "empty": true
+    },
+    {
+      "shelf": 1,
+      "slot": 3,
+      "sku": "DIW-RANGOLI",
+      "productName": "Rangoli Colour Set",
+      "facings": 2,
+      "priceTag": true,
+      "plannedSku": "DIW-MITHAI-500",
+      "plannedFacings": 3,
+      "empty": false
+    },
+    {
+      "shelf": 2,
+      "slot": 1,
+      "sku": "DIW-DIYA-12",
+      "productName": "Clay Diya Pack of 12",
+      "facings": 1,
+      "priceTag": true,
+      "plannedSku": "DIW-DIYA-12",
+      "plannedFacings": 4,
+      "empty": false
+    },
+    {
+      "shelf": 2,
+      "slot": 2,
+      "sku": "DIW-DIYA-12",
+      "productName": "Clay Diya Pack of 12",
+      "facings": 3,
+      "priceTag": true,
+      "plannedSku": "DIW-DIYA-12",
+      "plannedFacings": 3,
+      "empty": false
+    },
+    {
+      "shelf": 2,
+      "slot": 3,
+      "sku": "DIW-TORAN",
+      "productName": "Marigold Toran",
+      "facings": 3,
+      "priceTag": true,
+      "plannedSku": "DIW-TORAN",
+      "plannedFacings": 3,
+      "empty": false
+    },
+    {
+      "shelf": 3,
+      "slot": 1,
+      "sku": "DIW-RANGOLI",
+      "productName": "Rangoli Colour Set",
+      "facings": 3,
+      "priceTag": true,
+      "plannedSku": "DIW-RANGOLI",
+      "plannedFacings": 3,
+      "empty": false
+    },
+    {
+      "shelf": 3,
+      "slot": 2,
+      "sku": "DIW-CANDLE",
+      "productName": "Scented Candle Set",
+      "facings": 0,
+      "priceTag": false,
+      "plannedSku": "DIW-CANDLE",
+      "plannedFacings": 2,
+      "empty": true
+    },
+    {
+      "shelf": 3,
+      "slot": 3,
+      "sku": "DIW-TORAN",
+      "productName": "Marigold Toran",
+      "facings": 2,
+      "priceTag": true,
+      "plannedSku": "DIW-TORAN",
+      "plannedFacings": 2,
+      "empty": false
+    }
+  ]
+}

@@ -1,0 +1,154 @@
+1
+00:00:00,500 --> 00:00:04,000
+A planogram only works if the shelf matches it.
+
+2
+00:00:04,000 --> 00:00:07,500
+I'm a retail planner, and this is Shelf Dost.
+
+3
+00:00:07,500 --> 00:00:12,000
+It turns a shelf photo into a ranked fix list.
+
+4
+00:00:12,000 --> 00:00:15,500
+Shelf checks are still mostly manual.
+
+5
+00:00:15,500 --> 00:00:21,000
+Small stores, including multicultural stores,
+rarely have a simple tool for this,
+
+6
+00:00:21,000 --> 00:00:25,000
+and the staff may prefer to read
+the result in Hindi.
+
+7
+00:00:25,000 --> 00:00:29,500
+I open the Diwali Festive Endcap
+and keep Demo mode on.
+
+8
+00:00:29,500 --> 00:00:35,000
+Demo mode uses pre-recorded observations
+for this synthetic shelf,
+
+9
+00:00:35,000 --> 00:00:40,000
+so anyone can try it without a key.
+
+10
+00:00:40,000 --> 00:00:43,500
+Here is the slot-by-slot check.
+
+11
+00:00:43,500 --> 00:00:49,000
+Compliance is the share of slots
+that match the plan: here, 55.6 percent.
+
+12
+00:00:49,000 --> 00:00:55,000
+The alerts mark empty gaps, low facings,
+products in the wrong place, and missing price tags.
+
+13
+00:00:55,000 --> 00:01:00,000
+The lost-sales figure, 306 dollars a day,
+is a planning estimate, not measured sales.
+
+14
+00:01:00,000 --> 00:01:04,500
+The fixes are ranked by estimated revenue impact.
+
+15
+00:01:04,500 --> 00:01:10,000
+Each line says whether to restock from the backroom
+or reorder from the supplier.
+
+16
+00:01:10,000 --> 00:01:15,000
+I can export that ranked list as a CSV.
+
+17
+00:01:15,000 --> 00:01:19,500
+The store-floor brief uses only
+the computed numbers.
+
+18
+00:01:19,500 --> 00:01:24,000
+I switch from English to Hindi,
+then to Hinglish,
+
+19
+00:01:24,000 --> 00:01:30,000
+and the figures stay the same in every language.
+
+20
+00:01:30,000 --> 00:01:35,000
+In the custom editor I set the mithai
+backroom units to twelve and apply.
+
+21
+00:01:35,000 --> 00:01:41,000
+The mithai fixes change from reorder
+to restock from backroom,
+
+22
+00:01:41,000 --> 00:01:43,000
+because the stock is now on hand.
+
+23
+00:01:43,000 --> 00:01:45,000
+Reset to scenario puts
+the original numbers back.
+
+24
+00:01:45,000 --> 00:01:49,000
+Now I switch to Live Nebius Token Factory.
+
+25
+00:01:49,000 --> 00:01:55,000
+Live mode is built to send the shelf photo
+straight to NVIDIA Nemotron 3.5 Super VL
+
+26
+00:01:55,000 --> 00:01:58,500
+on Nebius Token Factory.
+
+27
+00:01:58,500 --> 00:02:04,500
+There is no Nebius key yet,
+so this recording stays in demo mode,
+
+28
+00:02:04,500 --> 00:02:10,000
+and I am not showing a live model call.
+
+29
+00:02:10,000 --> 00:02:14,000
+The Nebius call is a direct request in the code.
+
+30
+00:02:14,000 --> 00:02:19,000
+The app can repair awkward JSON, and it retries once
+if the service rate-limits or returns a server error.
+
+31
+00:02:19,000 --> 00:02:22,000
+The local test run passes 38 out of 38.
+
+32
+00:02:22,000 --> 00:02:26,000
+Shelf Dost is for store teams who need
+a ranked fix list in the language they use.
+
+33
+00:02:26,000 --> 00:02:28,500
+The code is open source,
+under the MIT licence.
+
+34
+00:02:28,500 --> 00:02:30,000
+Thanks for watching.
+

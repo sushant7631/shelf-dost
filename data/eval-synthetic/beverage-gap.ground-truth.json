@@ -1,0 +1,117 @@
+{
+  "scenarioId": "beverage-gap",
+  "scenarioName": "Beverage Aisle Gap",
+  "synthetic": true,
+  "note": "Ground-truth labels for the SYNTHETIC image beverage-gap.synthetic.png. Not a real photo and not a model response.",
+  "image": "beverage-gap.synthetic.png",
+  "planogram": "data/beverage-gap.planogram.json",
+  "stock": "data/beverage-gap.stock.json",
+  "labelFields": {
+    "sku": "product SKU seen in the slot, or null if the slot is empty",
+    "facings": "number of visible units facing the shopper (0 if empty)",
+    "priceTag": "true if a price label is present on the shelf rail under the slot",
+    "plannedSku": "SKU the planogram assigns to this slot (context only)",
+    "plannedFacings": "facings the planogram assigns to this slot (context only)"
+  },
+  "slots": [
+    {
+      "shelf": 1,
+      "slot": 1,
+      "sku": "BEV-COLA-125",
+      "productName": "Cola 1.25L",
+      "facings": 2,
+      "priceTag": true,
+      "plannedSku": "BEV-COLA-125",
+      "plannedFacings": 4,
+      "empty": false
+    },
+    {
+      "shelf": 1,
+      "slot": 2,
+      "sku": "BEV-LEM-125",
+      "productName": "Lemonade 1.25L",
+      "facings": 3,
+      "priceTag": true,
+      "plannedSku": "BEV-LEM-125",
+      "plannedFacings": 3,
+      "empty": false
+    },
+    {
+      "shelf": 1,
+      "slot": 3,
+      "sku": "BEV-MNG-1",
+      "productName": "Mango Drink 1L",
+      "facings": 3,
+      "priceTag": false,
+      "plannedSku": "BEV-MNG-1",
+      "plannedFacings": 3,
+      "empty": false
+    },
+    {
+      "shelf": 2,
+      "slot": 1,
+      "sku": "BEV-WTR-15",
+      "productName": "Spring Water 1.5L",
+      "facings": 5,
+      "priceTag": true,
+      "plannedSku": "BEV-WTR-15",
+      "plannedFacings": 5,
+      "empty": false
+    },
+    {
+      "shelf": 2,
+      "slot": 2,
+      "sku": "BEV-WTR-15",
+      "productName": "Spring Water 1.5L",
+      "facings": 4,
+      "priceTag": true,
+      "plannedSku": "BEV-WTR-15",
+      "plannedFacings": 4,
+      "empty": false
+    },
+    {
+      "shelf": 2,
+      "slot": 3,
+      "sku": "BEV-SODA-750",
+      "productName": "Soda Water 750ml",
+      "facings": 3,
+      "priceTag": true,
+      "plannedSku": "BEV-SODA-750",
+      "plannedFacings": 3,
+      "empty": false
+    },
+    {
+      "shelf": 3,
+      "slot": 1,
+      "sku": "BEV-LAS-1",
+      "productName": "Mango Lassi 1L",
+      "facings": 3,
+      "priceTag": true,
+      "plannedSku": "BEV-LAS-1",
+      "plannedFacings": 3,
+      "empty": false
+    },
+    {
+      "shelf": 3,
+      "slot": 2,
+      "sku": "BEV-LEM-125",
+      "productName": "Lemonade 1.25L",
+      "facings": 2,
+      "priceTag": true,
+      "plannedSku": "BEV-MNG-1",
+      "plannedFacings": 2,
+      "empty": false
+    },
+    {
+      "shelf": 3,
+      "slot": 3,
+      "sku": "BEV-COLA-125",
+      "productName": "Cola 1.25L",
+      "facings": 3,
+      "priceTag": true,
+      "plannedSku": "BEV-COLA-125",
+      "plannedFacings": 3,
+      "empty": false
+    }
+  ]
+}

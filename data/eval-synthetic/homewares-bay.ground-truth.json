@@ -1,0 +1,117 @@
+{
+  "scenarioId": "homewares-bay",
+  "scenarioName": "Everyday Homewares Bay",
+  "synthetic": true,
+  "note": "Ground-truth labels for the SYNTHETIC image homewares-bay.synthetic.png. Not a real photo and not a model response.",
+  "image": "homewares-bay.synthetic.png",
+  "planogram": "data/homewares-bay.planogram.json",
+  "stock": "data/homewares-bay.stock.json",
+  "labelFields": {
+    "sku": "product SKU seen in the slot, or null if the slot is empty",
+    "facings": "number of visible units facing the shopper (0 if empty)",
+    "priceTag": "true if a price label is present on the shelf rail under the slot",
+    "plannedSku": "SKU the planogram assigns to this slot (context only)",
+    "plannedFacings": "facings the planogram assigns to this slot (context only)"
+  },
+  "slots": [
+    {
+      "shelf": 1,
+      "slot": 1,
+      "sku": "HOM-CUSH-SND",
+      "productName": "Sand Linen Cushion",
+      "facings": 3,
+      "priceTag": true,
+      "plannedSku": "HOM-CUSH-SND",
+      "plannedFacings": 3,
+      "empty": false
+    },
+    {
+      "shelf": 1,
+      "slot": 2,
+      "sku": "HOM-CUSH-IND",
+      "productName": "Indigo Block-Print Cushion",
+      "facings": 0,
+      "priceTag": true,
+      "plannedSku": "HOM-CUSH-IND",
+      "plannedFacings": 3,
+      "empty": true
+    },
+    {
+      "shelf": 1,
+      "slot": 3,
+      "sku": "HOM-CUSH-MDR",
+      "productName": "Madder Velvet Cushion",
+      "facings": 2,
+      "priceTag": false,
+      "plannedSku": "HOM-CUSH-MDR",
+      "plannedFacings": 2,
+      "empty": false
+    },
+    {
+      "shelf": 2,
+      "slot": 1,
+      "sku": "HOM-THRW-SND",
+      "productName": "Sand Cotton Throw",
+      "facings": 2,
+      "priceTag": true,
+      "plannedSku": "HOM-THRW-SND",
+      "plannedFacings": 4,
+      "empty": false
+    },
+    {
+      "shelf": 2,
+      "slot": 2,
+      "sku": "HOM-THRW-SND",
+      "productName": "Sand Cotton Throw",
+      "facings": 3,
+      "priceTag": true,
+      "plannedSku": "HOM-THRW-SND",
+      "plannedFacings": 3,
+      "empty": false
+    },
+    {
+      "shelf": 2,
+      "slot": 3,
+      "sku": "HOM-RUN-MDR",
+      "productName": "Madder Table Runner",
+      "facings": 3,
+      "priceTag": true,
+      "plannedSku": "HOM-RUN-MDR",
+      "plannedFacings": 3,
+      "empty": false
+    },
+    {
+      "shelf": 3,
+      "slot": 1,
+      "sku": "HOM-NAPK-4",
+      "productName": "Napkin Set of 4",
+      "facings": 4,
+      "priceTag": false,
+      "plannedSku": "HOM-NAPK-4",
+      "plannedFacings": 4,
+      "empty": false
+    },
+    {
+      "shelf": 3,
+      "slot": 2,
+      "sku": "HOM-CUSH-MDR",
+      "productName": "Madder Velvet Cushion",
+      "facings": 2,
+      "priceTag": true,
+      "plannedSku": "HOM-RUN-MDR",
+      "plannedFacings": 2,
+      "empty": false
+    },
+    {
+      "shelf": 3,
+      "slot": 3,
+      "sku": "HOM-CUSH-SND",
+      "productName": "Sand Linen Cushion",
+      "facings": 2,
+      "priceTag": true,
+      "plannedSku": "HOM-CUSH-SND",
+      "plannedFacings": 2,
+      "empty": false
+    }
+  ]
+}
