@@ -20,7 +20,7 @@ Current status (Monday 28 December 2026):
 | `railway.json` | Railway config: start `node server.mjs`, health check `/api/health`. |
 | `package.json` | `"start": "node server.mjs"`, `"engines": { "node": ">=18.0.0" }`. |
 | `LICENSE` | MIT. |
-| `scripts/publish_github.sh` | Creates public repo `sushant7631/shelf-dost` and pushes `main`. `--dry-run` shows the steps without doing them. Refuses if a `.env` or key file is tracked. |
+| `scripts/publish_github.sh` | Creates public repo `sushant7631/shelf-dost` and pushes `main`. Dry run by default; `--execute --confirm-push` publishes. Refuses if a `.env` or key file is tracked. |
 | `scripts/test_live_nebius.mjs` | Live-mode smoke test. `--mock` needs no key. Writes a redacted report to `docs/live-nebius-smoke-report.json`. |
 
 ## Step 1. Join the free Nebius Builder Program and get a Token Factory key
@@ -79,7 +79,7 @@ If it fails:
 
 1. Log in once: `gh auth login` (GitHub.com, HTTPS, log in with a browser, as **sushant7631**).
 2. Preview: `bash scripts/publish_github.sh --dry-run`
-3. Publish: `bash scripts/publish_github.sh`
+3. Publish (after approval): `bash scripts/publish_github.sh --execute --confirm-push`
 
 The script checks the login, checks no secret file is tracked, creates the **public** repo `sushant7631/shelf-dost` if it does not exist, pushes `main`, and prints https://github.com/sushant7631/shelf-dost.
 

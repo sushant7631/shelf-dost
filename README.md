@@ -107,7 +107,7 @@ public/                    Web UI (index.html, app.js, styles.css) and shelf ima
 data/                      scenarios.json + planogram, stock and demo observations per scenario
 scripts/generate_shelves.mjs  Regenerates the synthetic SVG shelf images from the data
 scripts/test_live_nebius.mjs  Live-mode smoke test (--mock needs no key; live needs NEBIUS_API_KEY)
-scripts/publish_github.sh  Creates public repo sushant7631/shelf-dost and pushes main (--dry-run supported)
+scripts/publish_github.sh  Creates public repo sushant7631/shelf-dost and pushes main (dry run by default; --execute --confirm-push to publish)
 lib/load-env.mjs           Loads a local .env file if present (never logged)
 .env.example               Template for NEBIUS_API_KEY and optional overrides
 railway.json               Railway deploy config (start node server.mjs, health check /api/health)
@@ -153,7 +153,7 @@ Full plain-English steps: [docs/deploy-and-nebius-setup.md](docs/deploy-and-nebi
 - **Server:** listens on `0.0.0.0` and `PORT` (default 4174). Reads `NEBIUS_API_KEY`, `NEBIUS_BASE_URL` and `NEBIUS_MODEL` from environment variables or a local `.env`. The key is never logged or returned; `/api/health` only reports whether a key is configured.
 - **Live-mode smoke test (no key):** `node scripts/test_live_nebius.mjs --mock` runs the full live pipeline against a local mock Nebius server and writes `docs/live-nebius-smoke-report.json`.
 - **Live-mode smoke test (real):** after putting `NEBIUS_API_KEY` in `.env`, run `node scripts/test_live_nebius.mjs`. It calls `nvidia/Nemotron-3.5-Super-VL` once with the Diwali endcap image and checks JSON parsing, the diff output, latency, tokens and estimated US$ cost. The report is redacted.
-- **GitHub:** `bash scripts/publish_github.sh --dry-run`, then `bash scripts/publish_github.sh` after `gh auth login`.
+- **GitHub:** `bash scripts/publish_github.sh --dry-run`, then `bash scripts/publish_github.sh --execute --confirm-push` after `gh auth login`.
 - **Hosting:** Railway reads `railway.json`. Set `NEBIUS_API_KEY` as a Railway variable only if the hosted demo should run live mode with the server key.
 
 ## Status and limits

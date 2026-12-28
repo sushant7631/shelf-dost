@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # Publish Shelf Dost to the public GitHub repo sushant7631/shelf-dost.
 #
-#   bash scripts/publish_github.sh --dry-run   # show what would happen; changes nothing
-#   bash scripts/publish_github.sh             # create the public repo (if needed) and push main
+#   bash scripts/publish_github.sh             # dry run (default): show what would happen; changes nothing
+#   bash scripts/publish_github.sh --execute --confirm-push   # create the public repo (if needed) and push main, only after Sushant approves
 #
 # Needs: git, GitHub CLI (gh) logged in as sushant7631 (run: gh auth login).
 # The script refuses to continue if a secret-looking file is tracked or staged.
@@ -10,15 +10,25 @@ set -euo pipefail
 
 REPO="sushant7631/shelf-dost"
 OWNER="sushant7631"
-DRY_RUN=0
-
-for arg in "$@"; do
-  case "$arg" in
-    --dry-run) DRY_RUN=1 ;;
+DRYFLAG=0; EXEC=0; CONFIRM=0
+for a in "$@"; do
+  case "$a" in
+    --dry-run) DRYFLAG=1 ;;
+    --execute) EXEC=1 ;;
+    --confirm-push) CONFIRM=1 ;;
     -h|--help) sed -n '2,9p' "$0"; exit 0 ;;
-    *) echo "Unknown option: $arg (use --dry-run)"; exit 1 ;;
+    *) echo "Unknown option: $a" >&2; exit 2 ;;
   esac
 done
+if [ "$EXEC" = 1 ] || [ "$CONFIRM" = 1 ]; then
+  if [ "$DRYFLAG" = 1 ] || [ "$EXEC" != 1 ] || [ "$CONFIRM" != 1 ]; then
+    echo "Refusing to publish: use exactly --execute --confirm-push after Sushant approves." >&2
+    exit 2
+  fi
+  DRY_RUN=0
+else
+  DRY_RUN=1
+fi
 
 cd "$(dirname "$0")/.."
 
@@ -94,6 +104,6 @@ say ""
 say "Repository URL: https://github.com/$REPO"
 if [ "$DRY_RUN" = 1 ]; then
   say "Dry run finished. Nothing was created or pushed."
-  [ "$LOGGED_IN" = 0 ] && say "Next: run 'gh auth login', then 'bash scripts/publish_github.sh'."
+  [ "$LOGGED_IN" = 0 ] && say "Next: run 'gh auth login', then 'bash scripts/publish_github.sh --execute --confirm-push' after approval."
 fi
 exit 0
