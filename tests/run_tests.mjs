@@ -10,6 +10,10 @@ import { buildObservationRequest, parseModelJson, observeShelf, NEBIUS_MODEL } f
 import { server, loadScenario, runAnalysis } from "../server.mjs";
 
 const ROOT = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
+// Tests never use a real key, even if one is set in the environment or .env.
+delete process.env.NEBIUS_API_KEY;
+delete process.env.NEBIUS_PLATFORM;
+delete process.env.SHELF_DOST_LOCAL_MOCK;
 const results = [];
 async function test(name, fn) {
   try { await fn(); results.push({ name, ok: true }); console.log("PASS  " + name); }
@@ -58,6 +62,13 @@ await test("validation: rejects bad shapes and cleans values", () => {
   assert.equal(v.observations[0].sku, null);
   assert.equal(v.observations[0].facings, 0);
   assert.equal(v.observations[0].priceTag, false);
+  // A null confidence must stay null, not become 0 and look low-confidence.
+  const n = validateObservations([{ shelf: 1, slot: 1, sku: null, facings: 0, confidence: null }], s.planogram);
+  assert.equal(n.observations[0].confidence, null);
+  const missing = analyseShelf(s.planogram, s.stock, []).slots[0];
+  assert.equal(missing.status, "not_observed");
+  assert.ok(missing.plannedFacings >= 1);
+  assert.deepEqual(missing.issues, ["not_observed"]);
 });
 
 // ---------- 2. Lost-sales ranking ----------
@@ -140,6 +151,7 @@ await test("nebius: request goes directly to Nebius Token Factory with Nemotron 
   assert.equal(parts[1].image_url.url, PNG_1PX);
   assert.ok(parts[0].text.includes("BEV-COLA-125"));
   assert.equal(req.body.response_format.type, "json_object");
+  assert.ok(req.body.max_tokens >= 8192, "leave room for reasoning tokens");
 });
 
 await test("nebius: missing key or non-image input is rejected before any call", () => {
@@ -162,12 +174,18 @@ await test("nebius: mocked response is parsed, including ```json fences", async 
   const r = runAnalysis(s, out.parsed, { mode: "live" });
   assert.equal(r.result.complianceScore, 55.6);
   assert.deepEqual(parseModelJson('{"a":1}'), { a: 1 });
+  assert.deepEqual(parseModelJson('thinking about {x}</think>{"a":2}'), { a: 2 });
 });
 
 await test("nebius: HTTP error from Nebius is reported clearly", async () => {
   const s = loadScenario("beverage-gap");
   const mockFetch = async () => ({ ok: false, status: 401, text: async () => "unauthorized" });
   await assert.rejects(() => observeShelf({ apiKey: "bad", imageDataUrl: PNG_1PX, planogram: s.planogram, fetchImpl: mockFetch }), /HTTP 401/);
+  // A timeout is not sent again to the fallback host.
+  let calls = 0;
+  const timeoutFetch = async () => { calls++; throw Object.assign(new Error("aborted"), { name: "AbortError" }); };
+  await assert.rejects(() => observeShelf({ apiKey: "k", imageDataUrl: PNG_1PX, planogram: s.planogram, fetchImpl: timeoutFetch }), /timed out/);
+  assert.equal(calls, 1);
 });
 
 // ---------- 6. Live HTTP endpoints ----------
@@ -219,6 +237,8 @@ await test("http: POST /api/analyse/demo works for all 3 scenarios without a key
 await test("http: unknown scenario 404, path traversal blocked, live without key 400", async () => {
   assert.equal((await fetch(base + "/api/analyse/demo", { method: "POST", body: JSON.stringify({ scenarioId: "nope" }) })).status, 404);
   assert.equal((await fetch(base + "/../server.mjs")).status, 404);
+  assert.equal((await fetch(base + "/shelves")).status, 404);
+  assert.equal((await fetch(base + "/api/analyse/demo", { method: "POST", body: "null" })).status, 400);
   if (!process.env.NEBIUS_API_KEY) {
     const r = await fetch(base + "/api/analyse/live", { method: "POST", body: JSON.stringify({ scenarioId: "beverage-gap" }) });
     assert.equal(r.status, 400);
@@ -480,10 +500,73 @@ await test("browser: headless Chrome smoke — demo, Hindi tab, custom edit, res
     // CSV via fetch inside the page
     const csvStatus = await ev(`fetch('/api/export/csv', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({scenarioId:'diwali-endcap'})}).then(r => r.status + ' ' + r.headers.get('content-type'))`);
     assert.match(csvStatus, /^200 text\/csv/);
+    // Clicking another card must not mix that scenario into the result on screen.
+    await ev("document.querySelectorAll('.card')[0].click()");
+    assert.equal(await ev("currentRequestBody().scenarioId"), "diwali-endcap");
+    // A custom recalculation after a live result keeps the live telemetry (simulated in the page only).
+    await ev(`(() => { baseResult = { ...baseResult, source: { mode: 'live', label: 'simulated', model: 'sim-model', endpoint: 'sim', latencyMs: 1, telemetry: { model: 'sim-model', endpoint: 'sim', latencyMs: 1, attempts: 1 } } }; lastObservationMode = 'live'; document.getElementById('applyCustomBtn').click(); })()`);
+    await sleep(800);
+    assert.ok(!(await ev("document.getElementById('sourceLine').textContent")).includes("undefined"));
+    assert.equal(await ev("document.getElementById('telemetry').hidden"), false);
+    await ev("lastObservationMode = 'demo'");
     assert.deepEqual(problems, [], "browser console problems: " + problems.join(" | "));
     ws.close();
   } finally {
     chrome.kill();
+  }
+});
+
+// ======================= Nebius AI Cloud option =======================
+import { isAiCloudEndpoint, aiCloudBaseUrl, AI_CLOUD_PROFILES, consoleLink } from "../lib/ai-cloud.mjs";
+import { getNebiusPlatform } from "../lib/nebius.mjs";
+const CLOUD_URL = "https://port8000-example.tunnel.applications.us-central1.nebius.cloud";
+async function withAiCloud(fn, baseUrl = CLOUD_URL) {
+  process.env.NEBIUS_PLATFORM = "ai-cloud";
+  if (baseUrl) process.env.NEBIUS_BASE_URL = baseUrl; else delete process.env.NEBIUS_BASE_URL;
+  try { await fn(); } finally { delete process.env.NEBIUS_PLATFORM; delete process.env.NEBIUS_BASE_URL; }
+}
+
+await test("ai cloud: only Nebius AI Cloud endpoint addresses are accepted", () => {
+  assert.equal(isAiCloudEndpoint(CLOUD_URL), true);
+  assert.equal(isAiCloudEndpoint(CLOUD_URL.replace("https:", "http:")), false);
+  assert.equal(isAiCloudEndpoint("https://openrouter.ai/api/v1"), false);
+  assert.equal(isAiCloudEndpoint(CLOUD_URL + ".example.com"), false);
+  assert.equal(isAiCloudEndpoint("https://api.tokenfactory.nebius.com/v1"), false);
+  assert.equal(aiCloudBaseUrl(CLOUD_URL + "/"), CLOUD_URL + "/v1");
+  assert.equal(aiCloudBaseUrl(CLOUD_URL + "/v1"), CLOUD_URL + "/v1");
+});
+
+await test("ai cloud: request goes to the endpoint with the served model name", () => withAiCloud(async () => {
+  const s = loadScenario("beverage-gap");
+  let seen;
+  const mock = async (url, init) => { seen = { url, body: JSON.parse(init.body) }; return okReply(JSON.stringify({ observations: s.demoObservations.observations })); };
+  const out = await observeShelf({ apiKey: "mock", imageDataUrl: PNG_1PX, planogram: s.planogram, fetchImpl: mock, sleepImpl: noSleep });
+  assert.equal(seen.url, CLOUD_URL + "/v1/chat/completions");
+  assert.equal(seen.body.model, "nemotron-3.5-super-vl");
+  assert.equal(seen.body.max_tokens, 6144);
+  assert.equal(out.telemetry.platform, "ai-cloud");
+  assert.equal(out.telemetry.estimatedCostUsd, null);
+  const health = await (await fetch(base + "/api/health")).json();
+  assert.equal(health.platform.product, "Nebius AI Cloud");
+}));
+
+await test("ai cloud: refuses a missing or non-Nebius address and never falls back", async () => {
+  const s = loadScenario("beverage-gap");
+  let calls = 0;
+  const down = async () => { calls++; throw new Error("network down"); };
+  const run = () => observeShelf({ apiKey: "mock", imageDataUrl: PNG_1PX, planogram: s.planogram, fetchImpl: down, sleepImpl: noSleep });
+  await withAiCloud(() => assert.rejects(run, /NEBIUS_BASE_URL/), "");
+  await withAiCloud(() => assert.rejects(run, /nebius\.cloud/), "https://openrouter.ai/api/v1");
+  assert.equal(calls, 0);
+  await withAiCloud(() => assert.rejects(run, /Could not reach Nebius AI Cloud/));
+  assert.equal(calls, 1);
+  assert.equal(getNebiusPlatform().id, "token-factory");
+});
+
+await test("ai cloud: endpoint settings match the served model names", () => {
+  for (const p of Object.values(AI_CLOUD_PROFILES)) {
+    assert.ok(p.args.includes(p.checkpoint) && p.args.includes("--served-model-name " + p.servedName) && p.args.includes("--port 8000"));
+    assert.ok(consoleLink(p).startsWith("https://console.nebius.com/serverless/endpoint/create?"));
   }
 });
 

@@ -2,6 +2,9 @@
 // Record a SILENT screen walkthrough of Shelf Dost in demo mode, following docs/demo-cue-sheet.md timing.
 //
 //   node scripts/record_silent_demo [--out /workspace/nebius-media/shelf-dost-demo-silent.mp4] [--keep-frames]
+//   node scripts/record_silent_demo --clean --out clean.mp4      # no corner badge and no caption bar
+//   node scripts/record_silent_demo --clean --scene8-live docs/live-nebius-smoke-report.json --out scene8.mp4
+//       # records only scene 8 (25 s) by replaying a SAVED live result. No new Nebius call is made.
 //
 // How it works: starts the local Shelf Dost server (demo mode, no key), opens it in headless
 // Chrome at 1920x1080, drives the cue-sheet steps on a clock, captures the page with the
@@ -12,12 +15,44 @@ import { spawn, spawnSync } from "node:child_process";
 import { mkdirSync, writeFileSync, rmSync, existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { isAiCloudEndpoint, AI_CLOUD_PROFILES } from "../lib/ai-cloud.mjs";
 
 const ROOT = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
 const args = process.argv.slice(2);
 const opt = (n, d) => { const i = args.indexOf(n); return i >= 0 && args[i + 1] ? args[i + 1] : d; };
 const OUT = path.resolve(opt("--out", "/workspace/nebius-media/shelf-dost-demo-silent.mp4"));
 const KEEP = args.includes("--keep-frames");
+const CLEAN = args.includes("--clean");
+const LIVE_REPORT = opt("--scene8-live", "");
+const ALLOW_MOCK = args.includes("--allow-mock-for-test"); // only for testing this script
+const LENGTH = LIVE_REPORT ? 25 : 150;
+// --ai-cloud labels the walkthrough for Nebius AI Cloud. A saved AI Cloud run turns it on too.
+let AI_CLOUD = args.includes("--ai-cloud");
+let CLOUD_MODEL = AI_CLOUD_PROFILES.nemotron.servedName;
+
+// Load and check a saved live result, then rebuild the page payload with the same diff engine.
+async function loadLiveReplay(file) {
+  if (!existsSync(file)) throw new Error("No saved live run at " + file);
+  const rep = JSON.parse(readFileSync(file, "utf8"));
+  const tel = rep.telemetry || {};
+  const cloudRun = tel.platform === "ai-cloud";
+  if (cloudRun) { AI_CLOUD = true; CLOUD_MODEL = tel.requestedModel || CLOUD_MODEL; }
+  const realHost = cloudRun ? isAiCloudEndpoint(tel.endpoint || "") : /^https:\/\/api\.(tokenfactory|studio)\.nebius\.com\//.test(tel.endpoint || "");
+  if (!ALLOW_MOCK && (rep.mode !== "live" || !realHost)) throw new Error("This report is not a real live Nebius run (mode=" + rep.mode + "). Mock results are never shown as live.");
+  if (!rep.passed || !Array.isArray(rep.observations) || !rep.observations.length) throw new Error("The saved live run did not pass its checks.");
+  if (rep.scenario !== "diwali-endcap") throw new Error("Scene 8 expects a diwali-endcap live run.");
+  process.env.SHELF_DOST_IGNORE_ENV_FILE = "1";
+  const { loadScenario, runAnalysis } = await import("../server.mjs");
+  const { roundTripMs, ...telemetry } = tel;
+  const when = String(rep.generatedAt || "").slice(0, 10);
+  return runAnalysis(loadScenario(rep.scenario), rep.observations, {
+    mode: "live",
+    label: (ALLOW_MOCK && rep.mode !== "live" ? "MOCK TEST ONLY, not a Nebius result" : "Live mode: observations from " + (cloudRun ? tel.modelLabel + " on Nebius AI Cloud" : "NVIDIA Nemotron 3.5 Super VL on Nebius Token Factory") + " (recorded run " + when + ")"),
+    model: telemetry.model, endpoint: telemetry.endpoint, latencyMs: telemetry.latencyMs,
+    usage: { prompt_tokens: telemetry.promptTokens, completion_tokens: telemetry.completionTokens },
+    telemetry,
+  });
+}
 const W = 1920, H = 1080;
 const REPO_URL = "https://github.com/sushant7631/shelf-dost";
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -36,6 +71,7 @@ async function main() {
   for (const bin of ["ffmpeg", "ffprobe", "google-chrome"]) {
     if (spawnSync("which", [bin]).status !== 0) throw new Error(bin + " is required");
   }
+  const replay = LIVE_REPORT ? await loadLiveReplay(path.resolve(LIVE_REPORT)) : null;
   mkdirSync(path.dirname(OUT), { recursive: true });
   const framesDir = OUT.replace(/\.mp4$/, "") + "-frames";
   rmSync(framesDir, { recursive: true, force: true });
@@ -45,6 +81,9 @@ async function main() {
   const appPort = await freePort();
   const env = { ...process.env, PORT: String(appPort), HOST: "127.0.0.1" };
   delete env.NEBIUS_API_KEY;
+  env.SHELF_DOST_IGNORE_ENV_FILE = "1"; // also ignore a key stored in .env
+  delete env.NEBIUS_BASE_URL; delete env.NEBIUS_MODEL; delete env.NEBIUS_PLATFORM;
+  if (AI_CLOUD) { env.NEBIUS_PLATFORM = "ai-cloud"; env.NEBIUS_MODEL = CLOUD_MODEL; }
   const server = spawn(process.execPath, ["server.mjs"], { cwd: ROOT, env, stdio: "ignore" });
   const base = "http://127.0.0.1:" + appPort;
   let chrome;
@@ -86,13 +125,12 @@ async function main() {
       const bar = document.createElement('div');
       bar.id = '__sd_caption';
       bar.style.cssText = 'position:fixed;left:0;right:0;bottom:0;z-index:99999;background:rgba(28,20,12,.92);color:#fff;font:600 30px/1.35 "DejaVu Sans",Arial,sans-serif;padding:16px 40px;text-align:center;min-height:44px;';
-      document.body.appendChild(bar);
-      document.body.style.paddingBottom = '120px';
+      if (!${CLEAN}) { document.body.appendChild(bar); document.body.style.paddingBottom = '120px'; }
       const tag = document.createElement('div');
       tag.id = '__sd_tag';
       tag.style.cssText = 'position:fixed;top:14px;right:18px;z-index:99999;background:#7f1d1d;color:#fff;font:700 18px "DejaVu Sans",Arial,sans-serif;padding:6px 12px;border-radius:6px;';
       tag.textContent = 'Silent walkthrough · Demo mode';
-      document.body.appendChild(tag);
+      if (!${CLEAN}) document.body.appendChild(tag);
       window.__sd = {
         tag(t) { tag.textContent = t; },
         cap(t) { bar.textContent = t; },
@@ -108,6 +146,51 @@ async function main() {
     await send("Page.navigate", { url: base + "/" });
     await sleep(1800);
     await ev(helpers);
+
+    if (replay) {
+      // Get the page into the same state scene 8 starts in: Diwali demo results, then Live mode.
+      await ev(`(() => { const c = [...document.querySelectorAll('.card')].find(x => x.textContent.includes('Diwali')); c.click(); document.getElementById('runBtn').click(); })()`);
+      await sleep(1200);
+      await ev(`(() => {
+        const saved = ${JSON.stringify(replay)};
+        const realFetch = window.fetch.bind(window);
+        // Replay the saved result in place of a new live call.
+        window.fetch = (url, init) => String(url).endsWith('/api/analyse/live')
+          ? new Promise((r) => setTimeout(() => r(new Response(JSON.stringify(saved), { status: 200, headers: { 'Content-Type': 'application/json' } })), 1500))
+          : realFetch(url, init);
+        liveKeyConfigured = true;
+        document.getElementById('editorPanel').open = false;
+        document.querySelector('.controls').scrollIntoView({ block: 'center' });
+      })()`);
+      await sleep(500);
+      t0 = Date.now(); recording = true;
+      await send("Page.startScreencast", { format: "jpeg", quality: 90, maxWidth: W, maxHeight: H, everyNthFrame: 1 });
+      const at8 = async (sec) => { const wait = t0 + sec * 1000 - Date.now(); if (wait > 0) await sleep(wait); };
+      await at8(0.5);
+      await ev(`document.querySelector('input[name=mode][value=live]').click()`);
+      await at8(2.5);
+      await hi("#runBtn", true);
+      await at8(3.5);
+      await hi("#runBtn", false);
+      await ev("document.getElementById('runBtn').click()");
+      await at8(6);
+      await scrollTo("#results", "start");
+      const shown = await ev("!document.getElementById('telemetry').hidden && document.getElementById('telemetry').textContent");
+      if (!shown) throw new Error("telemetry strip did not appear");
+      await at8(11);
+      await hi("#telemetry", true);
+      await at8(21);
+      await hi("#telemetry", false);
+      await at8(25);
+      recording = false;
+      const end8 = Date.now();
+      await send("Page.stopScreencast");
+      await sleep(300);
+      ws.close();
+      encode(frames, t0, end8, framesDir);
+      console.log("Scene 8 telemetry shown:", shown);
+      return;
+    }
 
     // 3. Start recording
     t0 = Date.now(); recording = true;
@@ -149,7 +232,7 @@ async function main() {
     await ev(`(() => {
       const box = document.createElement('div'); box.id = '__sd_csv';
       box.style.cssText = 'position:fixed;left:8%;right:8%;top:10%;z-index:99998;background:#fff;border:3px solid #3b2f23;border-radius:10px;padding:22px 26px;box-shadow:0 12px 40px rgba(0,0,0,.35);font:15px/1.5 "DejaVu Sans Mono",monospace;white-space:pre-wrap;overflow-wrap:anywhere;overflow:hidden;';
-      box.innerHTML = '<div style="font-weight:700;font-size:22px;margin-bottom:10px">Exported file: shelf-dost-fix-list-diwali-endcap.csv</div>' + ${JSON.stringify(esc(csv.replace(/^\uFEFF/, "").trim()))}.replace(/&/g,'&amp;').replace(/</g,'&lt;');
+      box.innerHTML = '<div style="font-weight:700;font-size:22px;margin-bottom:10px">Exported file: shelf-dost-fix-list-diwali-endcap.csv</div>' + ${JSON.stringify(csv.replace(/^\uFEFF/, "").trim())}.replace(/&/g,'&amp;').replace(/</g,'&lt;');
       document.body.appendChild(box); return true; })()`);
     await cap("Export ranked fix list (CSV)");
     await at(75);
@@ -182,26 +265,28 @@ async function main() {
     await sleep(800);
     await cap("Reset to scenario: original numbers restored (reorder, 0 in backroom)");
     await at(105);
-    beat(105, "switch to Live Nebius Token Factory (no key: no live call made)");
+    beat(105, "switch to Live " + (AI_CLOUD ? "Nebius AI Cloud" : "Nebius Token Factory") + " (no key: no live call made)");
     await scrollTo(".controls");
     await ev(`document.querySelector('input[name=mode][value=live]').click()`);
     await ev("window.__sd.tag('Silent walkthrough · Live mode selected, no key')");
     await sleep(800);
     await hi("#liveBox", true);
     const liveHint = await ev("document.getElementById('liveHint').textContent");
-    await cap("Live Nebius Token Factory sends the shelf photo to NVIDIA Nemotron 3.5 Super VL · no key yet, so no live call is shown");
+    await cap("Live " + (AI_CLOUD ? "Nebius AI Cloud" : "Nebius Token Factory") + " sends the shelf photo to NVIDIA Nemotron 3.5 Super VL · no key yet, so no live call is shown");
     await at(130);
-    beat(130, "code: lib/nebius.mjs direct call, and test results");
+    beat(130, "code: " + (AI_CLOUD ? "lib/ai-cloud.mjs" : "lib/nebius.mjs direct call") + ", and test results");
     await hi("#liveBox", false);
-    const code = readFileSync(path.join(ROOT, "lib", "nebius.mjs"), "utf8").split("\n");
-    const startLine = Math.max(0, code.findIndex((l) => l.includes("chat/completions")) - 12);
-    const excerpt = code.slice(startLine, startLine + 30).join("\n");
+    const codeFile = AI_CLOUD ? "ai-cloud.mjs" : "nebius.mjs";
+    const code = readFileSync(path.join(ROOT, "lib", codeFile), "utf8").split("\n");
+    const startLine = AI_CLOUD ? 0 : Math.max(0, code.findIndex((l) => l.includes("chat/completions")) - 12);
+    const excerpt = code.slice(startLine, startLine + (AI_CLOUD ? 24 : 30)).join("\n");
+    const productName = AI_CLOUD ? "Nebius AI Cloud" : "Nebius Token Factory";
     const tests = readFileSync(path.join(ROOT, "docs", "test-results-2026-12-28.txt"), "utf8");
     const passCount = (tests.match(/^PASS/gm) || []).length;
     const failCount = (tests.match(/^FAIL/gm) || []).length;
     const page = `<!doctype html><meta charset="utf-8"><body style="margin:0;background:#f7f3ec;font-family:'DejaVu Sans',Arial;color:#2b241c">
       <div style="display:flex;gap:28px;padding:40px 48px 140px">
-        <div style="flex:3"><h2 style="margin:0 0 12px">lib/nebius.mjs · direct call to Nebius Token Factory</h2>
+        <div style="flex:3"><h2 style="margin:0 0 12px">lib/${codeFile} · ${AI_CLOUD ? "model endpoint on Nebius AI Cloud" : "direct call to Nebius Token Factory"}</h2>
           <pre style="background:#1f1a14;color:#f3ead9;padding:18px;border-radius:10px;font:16px/1.4 'DejaVu Sans Mono',monospace;white-space:pre-wrap">${esc(excerpt)}</pre></div>
         <div style="flex:2"><h2 style="margin:0 0 12px">Local test run</h2>
           <div style="font:700 64px 'DejaVu Sans',Arial;color:#166534">${passCount}/${passCount + failCount} passed</div>
@@ -211,7 +296,7 @@ async function main() {
     await send("Page.navigate", { url: "data:text/html;charset=utf-8," + encodeURIComponent(page) });
     await sleep(1200);
     await ev(helpers);
-    await cap("Direct Nebius Token Factory request in the code · local tests");
+    await cap(productName + " setup in the code · local tests");
     await at(142);
     beat(142, "results screen and repo link");
     await send("Page.navigate", { url: base + "/" });
@@ -220,7 +305,7 @@ async function main() {
     await ev(`(() => { const c = [...document.querySelectorAll('.card')].find(x => x.textContent.includes('Diwali')); c.click(); document.getElementById('runBtn').click(); })()`);
     await sleep(1200);
     await scrollTo("#results", "start");
-    await ev(`(() => { const b = document.createElement('div'); b.style.cssText = 'margin:18px 0;padding:16px 22px;background:#3b2f23;color:#fff;border-radius:10px;font-weight:700;font-size:30px;font-family:DejaVu Sans,Arial'; b.textContent = 'Code (MIT licence): ${REPO_URL}'; document.getElementById('results').appendChild(b); })()`);
+    await ev(`(() => { const b = document.createElement('div'); b.style.cssText = 'margin:18px 0;padding:16px 22px;background:#3b2f23;color:#fff;border-radius:10px;font-weight:700;font-size:30px;font-family:DejaVu Sans,Arial'; b.textContent = 'Code (MIT licence): ${REPO_URL}'; ${CLEAN ? "document.getElementById('results').prepend(b); b.scrollIntoView({ block: 'start' });" : "document.getElementById('results').appendChild(b);"} })()`);
     await cap("Shelf Dost · open source under the MIT licence · " + REPO_URL);
     await at(150);
     recording = false;
@@ -229,7 +314,20 @@ async function main() {
     await sleep(300);
     ws.close();
 
-    // 4. Encode. Each frame lasts until the next frame; the last frame holds until 150 s.
+    encode(frames, t0, tEnd, framesDir);
+    console.log("Cue beats:\n  " + log.join("\n  "));
+    console.log("KPI line seen:", kpi);
+    console.log("Custom status:", custom);
+    console.log("Live hint:", liveHint);
+  } finally {
+    if (chrome) chrome.kill();
+    server.kill();
+    if (!KEEP) rmSync(framesDir, { recursive: true, force: true });
+  }
+}
+
+// 4. Encode. Each frame lasts until the next frame; the last frame holds until the end.
+function encode(frames, t0, tEnd, framesDir) {
     if (frames.length < 5) throw new Error("too few frames captured: " + frames.length);
     const total = (tEnd - t0) / 1000;
     let list = "";
@@ -244,23 +342,14 @@ async function main() {
     writeFileSync(listFile, list);
     const ff = spawnSync("ffmpeg", ["-y", "-hide_banner", "-loglevel", "error", "-f", "concat", "-safe", "0", "-i", listFile,
       "-vf", `scale=${W}:${H}:force_original_aspect_ratio=decrease,pad=${W}:${H}:(ow-iw)/2:(oh-ih)/2,fps=30,format=yuv420p`,
-      "-c:v", "libx264", "-preset", "medium", "-crf", "20", "-an", "-t", "150", "-movflags", "+faststart", OUT], { stdio: "inherit" });
+      "-c:v", "libx264", "-preset", "medium", "-crf", "20", "-an", "-t", String(LENGTH), "-movflags", "+faststart", OUT], { stdio: "inherit" });
     if (ff.status !== 0) throw new Error("ffmpeg failed");
     const dur = spawnSync("ffprobe", ["-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", OUT]).stdout.toString().trim();
     const streams = spawnSync("ffprobe", ["-v", "error", "-show_entries", "stream=codec_type,codec_name,width,height", "-of", "csv=p=0", OUT]).stdout.toString().trim();
-    console.log("Cue beats:\n  " + log.join("\n  "));
-    console.log("KPI line seen:", kpi);
-    console.log("Custom status:", custom);
-    console.log("Live hint:", liveHint);
     console.log("Frames captured:", frames.length);
     console.log("Output:", OUT);
     console.log("Duration (s):", dur);
     console.log("Streams:", streams.replace(/\n/g, "; "));
     if (Number(dur) >= 180) { console.error("WARNING: video is 3 minutes or longer"); process.exitCode = 1; }
-  } finally {
-    if (chrome) chrome.kill();
-    server.kill();
-    if (!KEEP) rmSync(framesDir, { recursive: true, force: true });
-  }
 }
 main().catch((e) => { console.error("record_silent_demo failed:", e.message); process.exit(1); });

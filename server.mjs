@@ -2,12 +2,12 @@
 // Uses only Node.js built-in modules, so there is nothing to install.
 import "./lib/load-env.mjs"; // load local .env (gitignored) before reading NEBIUS_* settings
 import http from "node:http";
-import { readFileSync, existsSync } from "node:fs";
+import { readFileSync, existsSync, statSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { analyseShelf, validateObservations } from "./lib/diff.mjs";
 import { buildAllBriefs } from "./lib/briefs.mjs";
-import { observeShelf, getNebiusModel, getNebiusBaseUrl, chatCompletionsUrl } from "./lib/nebius.mjs";
+import { observeShelf, getNebiusModel, getNebiusBaseUrl, chatCompletionsUrl, getNebiusPlatform } from "./lib/nebius.mjs";
 import { fixListToCsv, csvFilename } from "./lib/csv.mjs";
 import { validateCustomInput } from "./lib/custom.mjs";
 
@@ -63,8 +63,11 @@ function readBody(req) {
       chunks.push(c);
     });
     req.on("end", () => {
-      try { resolve(chunks.length ? JSON.parse(Buffer.concat(chunks).toString("utf8")) : {}); }
-      catch { reject(Object.assign(new Error("Body must be JSON"), { status: 400 })); }
+      let body;
+      try { body = chunks.length ? JSON.parse(Buffer.concat(chunks).toString("utf8")) : {}; }
+      catch { reject(Object.assign(new Error("Body must be JSON"), { status: 400 })); return; }
+      if (!body || typeof body !== "object" || Array.isArray(body)) { reject(Object.assign(new Error("Body must be a JSON object"), { status: 400 })); return; }
+      resolve(body);
     });
     req.on("error", reject);
   });
@@ -75,7 +78,7 @@ const MIME = { ".mjs": "text/javascript; charset=utf-8", ".html": "text/html; ch
 function serveStatic(res, urlPath) {
   const rel = urlPath === "/" ? "/index.html" : urlPath;
   const file = path.normalize(path.join(ROOT, "public", rel));
-  if (!file.startsWith(path.join(ROOT, "public")) || !existsSync(file)) return send(res, 404, { error: "Not found" });
+  if (!file.startsWith(path.join(ROOT, "public") + path.sep) || !existsSync(file) || !statSync(file).isFile()) return send(res, 404, { error: "Not found" });
   send(res, 200, readFileSync(file), MIME[path.extname(file)] || "application/octet-stream");
 }
 
@@ -87,7 +90,7 @@ export const server = http.createServer(async (req, res) => {
       return send(res, 200, '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect width="32" height="32" rx="6" fill="#3b2f23"/><rect x="6" y="8" width="8" height="16" rx="2" fill="#d6c3a3"/><rect x="17" y="8" width="8" height="16" rx="2" fill="#8e2f3c"/></svg>', "image/svg+xml");
     }
     if (req.method === "GET" && url.pathname === "/api/health") {
-      return send(res, 200, { ok: true, app: "Shelf Dost", liveKeyConfigured: Boolean(process.env.NEBIUS_API_KEY), model: getNebiusModel(), endpoint: chatCompletionsUrl(getNebiusBaseUrl()) });
+      return send(res, 200, { ok: true, app: "Shelf Dost", liveKeyConfigured: Boolean(process.env.NEBIUS_API_KEY), model: getNebiusModel(), endpoint: chatCompletionsUrl(getNebiusBaseUrl()), platform: getNebiusPlatform() });
     }
     if (req.method === "GET" && url.pathname === "/api/scenarios") {
       return send(res, 200, scenarios.map((sc) => {
@@ -120,16 +123,19 @@ export const server = http.createServer(async (req, res) => {
         const png = readFileSync(path.join(ROOT, "public/shelves", s.meta.id + ".png"));
         imageDataUrl = "data:image/png;base64," + png.toString("base64");
       }
-      const started = Date.now();
+      if (typeof imageDataUrl !== "string" || !/^data:image\/(png|jpeg|jpg|webp);base64,/.test(imageDataUrl)) {
+        return send(res, 400, { error: "Image must be a PNG, JPEG or WebP photo" });
+      }
       let out;
       try {
         out = await observeShelf({ apiKey, imageDataUrl, planogram: s.planogram });
       } catch (e) {
-        return send(res, 502, { error: e.name === "AbortError" ? "Nebius Token Factory took too long to answer (timed out). Try again." : e.message });
+        const message = e.name === "AbortError" ? getNebiusPlatform().product + " took too long to answer (timed out). Try again." : String(e.message || "Live analysis failed");
+        return send(res, 502, { error: message.split(apiKey).join("[REDACTED]") });
       }
       const payload = runAnalysis(s, out.parsed, {
         mode: "live",
-        label: "Live mode: observations from NVIDIA Nemotron 3.5 Super VL on Nebius Token Factory",
+        label: "Live mode: observations from " + getNebiusPlatform().modelLabel + " on " + getNebiusPlatform().product,
         model: out.model,
         endpoint: out.endpoint,
         usage: out.usage,
