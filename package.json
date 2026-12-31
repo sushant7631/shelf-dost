@@ -12,6 +12,12 @@
     "test": "node tests/run_tests.mjs",
     "test:live:mock": "node scripts/test_live_nebius.mjs --mock",
     "test:live": "node scripts/test_live_nebius.mjs",
-    "shelves": "node scripts/generate_shelves.mjs"
+    "test:ai-cloud:mock": "node scripts/test_live_nebius.mjs --mock --ai-cloud",
+    "test:ai-cloud": "node tests/ai_cloud_readiness.mjs",
+    "ai-cloud": "node scripts/run_ai_cloud.mjs",
+    "shelves": "node scripts/generate_shelves.mjs",
+    "build:static": "node scripts/build_static.mjs --ai-cloud",
+    "check:static": "node scripts/check_static.mjs",
+    "dry-run": "node scripts/run_ai_cloud.mjs --dry-run"
   }
 }

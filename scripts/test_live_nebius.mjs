@@ -4,7 +4,7 @@
 //   node scripts/test_live_nebius.mjs --mock   # no API key needed: full live pipeline against a local mock Nebius server
 //   node scripts/test_live_nebius.mjs          # real call: needs NEBIUS_API_KEY in the environment or in ./.env
 //
-// Options: --scenario <id> (default diwali-endcap), --report <path> (default docs/live-nebius-smoke-report.json)
+// Options: --scenario <id> (default diwali-endcap), --report <path> (default: docs/live-nebius-smoke-report.json for live runs; a temporary folder for mock runs)
 //
 // The script starts the real Shelf Dost server on a free port, calls POST /api/analyse/live
 // with the scenario's synthetic shelf PNG, and checks: HTTP 200, observations parsed as JSON,
@@ -13,18 +13,44 @@
 // The API key is never printed or written; the report is redacted before saving.
 import "./../lib/load-env.mjs";
 import http from "node:http";
+import fs from "node:fs";
+import os from "node:os";
 import { spawn } from "node:child_process";
 import { readFileSync, writeFileSync, existsSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { isAiCloud, isAiCloudEndpoint, aiCloudBaseUrl, AI_CLOUD_PROFILES } from "../lib/ai-cloud.mjs";
+import { postLocalJson } from "../lib/local-http.mjs";
 
 const ROOT = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
+// Also detect another path to the saved report.
+function sameExistingFile(a, b) {
+  try { return fs.realpathSync(a) === fs.realpathSync(b); } catch { return false; }
+}
 const args = process.argv.slice(2);
 const MOCK = args.includes("--mock");
+// --rehearsal is only for scripts/run_ai_cloud.mjs --rehearsal: a local stand-in endpoint,
+// always saved as a mock result in a separate file.
+const REHEARSAL = args.includes("--rehearsal");
+if (REHEARSAL && (MOCK || !args.includes("--report") || !/^http:\/\/127\.0\.0\.1:\d+/.test(process.env.NEBIUS_BASE_URL || ""))) {
+  console.error("--rehearsal needs a local 127.0.0.1 endpoint and its own --report file.");
+  process.exit(2);
+}
 const opt = (name, dflt) => { const i = args.indexOf(name); return i >= 0 && args[i + 1] ? args[i + 1] : dflt; };
 const SCENARIO = opt("--scenario", "diwali-endcap");
-const REPORT = path.resolve(ROOT, opt("--report", "docs/live-nebius-smoke-report.json"));
-const EXPECTED_MODEL = "nvidia/Nemotron-3.5-Super-VL";
+// Mock and rehearsal reports go outside the repository by default,
+// so a practice run never changes tracked files or replaces a saved live result.
+const SAVED_REPORT = path.join(ROOT, "docs/live-nebius-smoke-report.json");
+const IS_MOCK_RUN = MOCK || REHEARSAL;
+const REPORT = path.resolve(ROOT, opt("--report", null) || (IS_MOCK_RUN ? path.join(fs.mkdtempSync(path.join(os.tmpdir(), "shelf-dost-mock-")), path.basename(SAVED_REPORT)) : SAVED_REPORT));
+if (IS_MOCK_RUN && (REPORT === SAVED_REPORT || sameExistingFile(REPORT, SAVED_REPORT))) {
+  console.error("A mock or rehearsal run cannot write to docs/live-nebius-smoke-report.json. Choose another --report path outside the repository.");
+  process.exit(2);
+}
+// --ai-cloud with --mock tests the Nebius AI Cloud settings against the local mock.
+const AI_CLOUD = MOCK ? args.includes("--ai-cloud") : isAiCloud();
+const PRODUCT = AI_CLOUD ? "Nebius AI Cloud" : "Nebius Token Factory";
+const EXPECTED_MODEL = AI_CLOUD ? ((MOCK ? "" : process.env.NEBIUS_MODEL) || AI_CLOUD_PROFILES.nemotron.servedName) : "nvidia/Nemotron-3.5-Super-VL";
 
 const checks = [];
 function check(name, ok, detail = "") {
@@ -85,12 +111,13 @@ function startMockNebius(observations) {
 // ---------- main ----------
 const report = {
   app: "Shelf Dost",
-  mode: MOCK ? "mock" : "live",
+  mode: MOCK || REHEARSAL ? "mock" : "live",
   generatedAt: new Date().toISOString(),
   scenario: SCENARIO,
-  note: MOCK
+  note: MOCK || REHEARSAL
     ? "MOCK run: the Nebius reply came from a local mock server, not from Nebius. It proves the live-mode pipeline (request, JSON repair, diff, telemetry) works end to end. It is NOT a live Nebius result."
-    : "LIVE run against Nebius Token Factory.",
+    : "LIVE run against " + PRODUCT + ".",
+  platform: AI_CLOUD ? "ai-cloud" : "token-factory",
   keySource: null,
   checks,
   passed: false,
@@ -109,6 +136,11 @@ try {
     mock = await startMockNebius(demoObs);
     env.NEBIUS_BASE_URL = mock.url;
     env.NEBIUS_API_KEY = "mock-key-not-a-secret";
+    env.SHELF_DOST_IGNORE_ENV_FILE = "1";
+    env.SHELF_DOST_LOCAL_MOCK = "1";
+    env.NEBIUS_PLATFORM = AI_CLOUD ? "ai-cloud" : "token-factory";
+    env.NEBIUS_MODEL = EXPECTED_MODEL;
+    for (const k of ["NEBIUS_MAX_TOKENS", "NEBIUS_THINKING", "NEBIUS_TIMEOUT_SECONDS"]) delete env[k];
     report.keySource = "mock";
   } else {
     const key = (process.env.NEBIUS_API_KEY || "").trim();
@@ -122,12 +154,15 @@ try {
       console.log("Existing report left unchanged: " + path.relative(ROOT, REPORT));
       process.exit(2);
     }
+    delete env.SHELF_DOST_LOCAL_MOCK;
     report.keySource = "environment or .env";
+    if (REHEARSAL) { env.SHELF_DOST_LOCAL_MOCK = "1"; env.SHELF_DOST_IGNORE_ENV_FILE = "1"; report.keySource = "rehearsal"; }
   }
   if (env.NEBIUS_API_KEY) secrets.push(env.NEBIUS_API_KEY);
 
   const port = await freePort();
   env.PORT = String(port);
+  env.HOST = "127.0.0.1";
   child = spawn(process.execPath, ["server.mjs"], { cwd: ROOT, env, stdio: ["ignore", "pipe", "pipe"] });
   let serverLog = "";
   child.stdout.on("data", (d) => { serverLog += d; });
@@ -143,13 +178,9 @@ try {
   report.health = health;
 
   const t0 = Date.now();
-  const res = await fetch(base + "/api/analyse/live", {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ scenarioId: SCENARIO }),
-  });
+  const res = await postLocalJson(base + "/api/analyse/live", { scenarioId: SCENARIO });
   const roundTripMs = Date.now() - t0;
-  const text = await res.text();
+  const text = res.text;
   let payload = null;
   try { payload = JSON.parse(text); } catch { /* handled below */ }
   check("POST /api/analyse/live returns HTTP 200", res.status === 200, "HTTP " + res.status + (res.status !== 200 && payload?.error ? ": " + redact(payload.error) : ""));
@@ -176,7 +207,8 @@ try {
   check("telemetry: model is " + EXPECTED_MODEL, (tel.requestedModel || tel.model) === EXPECTED_MODEL, "model=" + tel.model);
   check("telemetry: latency recorded", Number.isFinite(tel.latencyMs) && tel.latencyMs >= 0, tel.latencyMs + " ms");
   check("telemetry: token usage recorded", Number.isFinite(tel.promptTokens) && Number.isFinite(tel.completionTokens), tel.promptTokens + " in / " + tel.completionTokens + " out");
-  check("telemetry: estimated US$ cost recorded", Number.isFinite(tel.estimatedCostUsd), "US$" + tel.estimatedCostUsd);
+  if (AI_CLOUD) check("telemetry: marked as Nebius AI Cloud, with no per-token cost", tel.platform === "ai-cloud" && tel.estimatedCostUsd === null);
+  else check("telemetry: estimated US$ cost recorded", Number.isFinite(tel.estimatedCostUsd), "US$" + tel.estimatedCostUsd);
 
   if (MOCK) {
     check("mock Nebius received the request with an Authorization header", mock.seen.authHeaderPresent);
@@ -184,8 +216,11 @@ try {
     check("mock Nebius was asked for " + EXPECTED_MODEL, mock.seen.model === EXPECTED_MODEL, "model=" + mock.seen.model);
     check("fenced + trailing-comma mock reply was repaired and parsed", Array.isArray(obs) && obs.length === demoObs.length);
     check("mock endpoint used (no call left the machine)", String(tel.endpoint || "").startsWith(mock.url), tel.endpoint);
+  } else if (REHEARSAL) {
+    check("rehearsal endpoint used (no call left the machine)", String(tel.endpoint || "").startsWith(aiCloudBaseUrl(process.env.NEBIUS_BASE_URL)), tel.endpoint);
   } else {
-    check("endpoint is Nebius Token Factory (direct, no router)", /nebius\.com/.test(String(tel.endpoint || "")), tel.endpoint);
+    if (AI_CLOUD) check("endpoint is a Nebius AI Cloud Serverless AI endpoint", isAiCloudEndpoint(tel.endpoint) && String(tel.endpoint).startsWith(aiCloudBaseUrl(process.env.NEBIUS_BASE_URL)), tel.endpoint);
+    else check("endpoint is Nebius Token Factory (direct, no router)", /nebius\.com/.test(String(tel.endpoint || "")), tel.endpoint);
   }
 
   // Agreement with the pre-recorded demo observations (informational for live runs).
@@ -219,6 +254,6 @@ const serial = JSON.stringify(safe, null, 2);
 if (secrets.some((k) => k && serial.includes(k))) { console.error("Refusing to write report: redaction check failed."); process.exit(1); }
 writeFileSync(REPORT, serial + "\n");
 console.log("\n" + checks.filter((c) => c.ok).length + "/" + checks.length + " checks passed (" + report.mode + " mode)");
-if (report.telemetry) console.log("Telemetry: " + report.telemetry.latencyMs + " ms, " + report.telemetry.promptTokens + " prompt + " + report.telemetry.completionTokens + " completion tokens, est. US$" + report.telemetry.estimatedCostUsd);
+if (report.telemetry) console.log("Telemetry: " + report.telemetry.latencyMs + " ms, " + report.telemetry.promptTokens + " prompt + " + report.telemetry.completionTokens + " completion tokens, " + (AI_CLOUD ? "GPU time on Nebius AI Cloud" : "est. US$" + report.telemetry.estimatedCostUsd));
 console.log("Redacted report written to " + path.relative(ROOT, REPORT));
 process.exit(exitCode);

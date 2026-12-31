@@ -5,7 +5,7 @@
 //   node scripts/evaluate_synthetic.mjs --mock           # full pipeline against a local mock Nebius (plumbing check only, NOT a model result)
 //   node scripts/evaluate_synthetic.mjs                  # real: needs NEBIUS_API_KEY in the environment or ./.env
 //
-// Options: --report <path>  (default docs/eval-synthetic-report.json)
+// Options: --report <path>  (default: docs/eval-synthetic-report.json for live runs; a temporary folder for mock runs)
 //
 // For each synthetic image the script posts the prepared request body to POST /api/analyse/live,
 // then compares the returned observations with the ground-truth labels slot by slot:
@@ -14,19 +14,40 @@
 // The images are synthetic drawings, not real photos. The API key is never printed or written.
 import "./../lib/load-env.mjs";
 import http from "node:http";
+import fs from "node:fs";
+import os from "node:os";
 import { spawn } from "node:child_process";
-import { readFileSync, writeFileSync } from "node:fs";
+import { readFileSync, writeFileSync, existsSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { analyseShelf } from "../lib/diff.mjs";
+import { postLocalJson } from "../lib/local-http.mjs";
 
 const ROOT = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
+// Also detect another path to the saved report.
+function sameExistingFile(a, b) {
+  try { return fs.realpathSync(a) === fs.realpathSync(b); } catch { return false; }
+}
 const SET = path.join(ROOT, "data", "eval-synthetic");
 const args = process.argv.slice(2);
 const MOCK = args.includes("--mock");
+// --rehearsal is only for scripts/run_ai_cloud.mjs --rehearsal (local stand-in, saved as mock).
+const REHEARSAL = args.includes("--rehearsal");
+if (REHEARSAL && (MOCK || !args.includes("--report") || !/^http:\/\/127\.0\.0\.1:\d+/.test(process.env.NEBIUS_BASE_URL || ""))) {
+  console.error("--rehearsal needs a local 127.0.0.1 endpoint and its own --report file.");
+  process.exit(2);
+}
 const CHECK = args.includes("--check");
 const opt = (n, d) => { const i = args.indexOf(n); return i >= 0 && args[i + 1] ? args[i + 1] : d; };
-const REPORT = path.resolve(ROOT, opt("--report", "docs/eval-synthetic-report.json"));
+// Mock and rehearsal reports go outside the repository by default,
+// so a practice run never changes tracked files or replaces a saved live result.
+const SAVED_REPORT = path.join(ROOT, "docs/eval-synthetic-report.json");
+const IS_MOCK_RUN = MOCK || REHEARSAL;
+const REPORT = path.resolve(ROOT, opt("--report", null) || (IS_MOCK_RUN ? path.join(fs.mkdtempSync(path.join(os.tmpdir(), "shelf-dost-mock-")), path.basename(SAVED_REPORT)) : SAVED_REPORT));
+if (IS_MOCK_RUN && (REPORT === SAVED_REPORT || sameExistingFile(REPORT, SAVED_REPORT))) {
+  console.error("A mock or rehearsal run cannot write to docs/eval-synthetic-report.json. Choose another --report path outside the repository.");
+  process.exit(2);
+}
 const readJson = (p) => JSON.parse(readFileSync(p, "utf8"));
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const pct = (a, b) => (b ? Math.round((a / b) * 1000) / 10 : null);
@@ -88,7 +109,14 @@ try {
     children.push(mock);
     env.NEBIUS_BASE_URL = "http://127.0.0.1:" + mock.address().port + "/v1";
     env.NEBIUS_API_KEY = "mock-key-not-a-secret";
+    env.SHELF_DOST_LOCAL_MOCK = "1";
+    env.SHELF_DOST_IGNORE_ENV_FILE = "1";
+  } else {
+    delete env.SHELF_DOST_LOCAL_MOCK;
+    if (REHEARSAL) { env.SHELF_DOST_LOCAL_MOCK = "1"; env.SHELF_DOST_IGNORE_ENV_FILE = "1"; }
   }
+  const cloud = (env.NEBIUS_PLATFORM || "").trim().toLowerCase() === "ai-cloud";
+  const hide = (s) => (key ? String(s).split(key).join("[REDACTED]") : String(s));
   const port = await freePort();
   const server = spawn(process.execPath, ["server.mjs"], { cwd: ROOT, env: { ...env, PORT: String(port), HOST: "127.0.0.1" }, stdio: "ignore" });
   children.push(server);
@@ -100,13 +128,26 @@ try {
   for (const item of manifest.items) {
     const gt = readJson(path.join(SET, item.groundTruth));
     const body = readFileSync(path.join(SET, item.requestBody), "utf8");
-    const res = await fetch(base + "/api/analyse/live", { method: "POST", headers: { "Content-Type": "application/json" }, body });
-    const payload = await res.json().catch(() => ({}));
+    let res, payload = {};
+    try { res = await postLocalJson(base + "/api/analyse/live", body); } catch (e) { res = { status: 0, text: JSON.stringify({ error: e.message }) }; }
+    try { payload = JSON.parse(res.text); } catch {}
     totals.calls++;
     const row = { scenarioId: item.scenarioId, synthetic: true, httpStatus: res.status };
     if (res.status !== 200 || !Array.isArray(payload.observations)) {
-      row.error = String(payload.error || "no observations").slice(0, 300);
+      row.error = hide(payload.error || "no observations").slice(0, 300);
+      // A failed call still counts against accuracy, so failures cannot inflate the score.
+      totals.slots += gt.slots.length;
+      totals.gapsTruth += gt.slots.filter((g) => g.empty).length;
       perImage.push(row); console.log("FAIL  " + item.scenarioId + ": HTTP " + res.status + " " + row.error);
+      if (cloud && !MOCK) {
+        // Don't keep spending GPU time after a failed call. Skipped images still count as misses.
+        for (const rest of manifest.items.slice(manifest.items.indexOf(item) + 1)) {
+          const g = readJson(path.join(SET, rest.groundTruth));
+          totals.calls++; totals.slots += g.slots.length; totals.gapsTruth += g.slots.filter((s) => s.empty).length;
+          perImage.push({ scenarioId: rest.scenarioId, synthetic: true, httpStatus: null, error: "skipped after an earlier failure" });
+        }
+        break;
+      }
       continue;
     }
     totals.jsonValid++;
@@ -114,7 +155,8 @@ try {
     const misses = [];
     for (const g of gt.slots) {
       const o = payload.observations.find((x) => x.shelf === g.shelf && x.slot === g.slot);
-      const predEmpty = !o || o.sku === null || o.facings === 0;
+      // A slot the model did not report is not a detected gap.
+      const predEmpty = Boolean(o) && (o.sku === null || o.facings === 0);
       if (o && (o.sku ?? null) === g.sku) skuMatch++; else misses.push("S" + g.shelf + "-" + g.slot + " sku");
       if (o && Number(o.facings) === g.facings) facingsMatch++;
       if (o && Boolean(o.priceTag) === g.priceTag) priceTagMatch++;
@@ -149,9 +191,10 @@ try {
   };
   const report = {
     app: "Shelf Dost",
-    mode: MOCK ? "mock" : "live",
+    mode: MOCK || REHEARSAL ? "mock" : "live",
+    platform: (process.env.NEBIUS_PLATFORM || "").trim().toLowerCase() === "ai-cloud" ? "ai-cloud" : "token-factory",
     synthetic: true,
-    note: MOCK
+    note: MOCK || REHEARSAL
       ? "MOCK run against a local mock Nebius that echoes the ground truth. It checks the evaluation plumbing only. These numbers are NOT a Nebius model result."
       : "LIVE run on SYNTHETIC shelf images (not real photos). Report these as synthetic-image results.",
     generatedAt: new Date().toISOString(),
@@ -161,7 +204,8 @@ try {
   if (key) text = text.split(key).join("[REDACTED]");
   writeFileSync(REPORT, text + "\n");
   console.log(JSON.stringify(summary));
-  console.log("Report written to " + path.relative(ROOT, REPORT) + (MOCK ? " (mock, not a model result)" : ""));
+  console.log("Report written to " + path.relative(ROOT, REPORT) + (MOCK || REHEARSAL ? " (mock, not a model result)" : ""));
+  if (totals.jsonValid < totals.calls) process.exitCode = 1;
 } finally {
   for (const c of children) c.close ? c.close() : c.kill();
 }
